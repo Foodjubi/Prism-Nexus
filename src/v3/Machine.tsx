@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useRef,useState} from "react";
-import {View,Text,Image,Pressable,ScrollView,TextInput,useWindowDimensions,Vibration,Modal} from "react-native";
+import {View,Text,Image,Pressable,ScrollView,TextInput,useWindowDimensions,Vibration,Modal} from "../v43/native";
 import {Board,initialTiles,cellKey} from "./Board";
 import {launch} from "./art";
 import {Button,Label,Txt,Panel,P,styles,compact,Icon} from "./ui";

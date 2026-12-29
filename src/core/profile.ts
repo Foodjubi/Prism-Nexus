@@ -27,6 +27,7 @@ export interface Settings {
   shuffle?: boolean;
   quality?: "high" | "standard";
   muted?: boolean;
+  shopLayout?: "carousel" | "list";
 }
 export interface Transaction {
   id: string;
@@ -290,7 +291,7 @@ export function buyCosmetic(
   const c = cosmetics.find((x) => x.id === id);
   if (!c || p.inventory.includes(id)) throw Error("Cosmétique indisponible");
   const next = duplicate(p);
-  transaction(next, "cosmetic", -BigInt(c.price), now, txid);
+  transaction(next, "cosmetic", -BigInt(p.v4?.arcade?.config.cosmeticPrices?.[id]??c.price), now, txid);
   next.inventory.push(id);
   return next;
 }
@@ -482,6 +483,7 @@ export function assertProfile(p: Profile): Profile {
       BigInt(p.balance) >= 0n &&
       ["pilot", "orb", "nova"].includes(p.avatar),
   );
+  invariant(p.settings.shopLayout===undefined||p.settings.shopLayout==="carousel"||p.settings.shopLayout==="list");
   invariant(
     Array.isArray(p.inventory) &&
       p.inventory.every((i) => cosmetics.some((c) => c.id === i)) &&

@@ -1,5 +1,5 @@
 import React,{useMemo} from "react";
-import {View,Text,Image,ScrollView} from "react-native";
+import {View,Text,Image,ScrollView} from "../v43/native";
 import {Profile} from "../core/profile.ts";
 import {prism} from "../machines/prism-v3/config.ts";
 import {images} from "./art";

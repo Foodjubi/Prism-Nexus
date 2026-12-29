@@ -1,3 +1,6 @@
+# État V4.3
+V0.4.3 : sept jeux locaux, roue et trois thèmes globaux ; 73 tests, simulation reproductible et E2E Web. Projet Supabase V4.2 actif inspecté ; publication V4.3 en attente d’autorisation de production. Voir VERIFICATION_V43.md.
+
 # État V4.2
 V0.4.2 : 3 jeux locaux, Plinko 16 rangées, packs Volcanique/Enneigé, aperçu, victoire détaillée. 62 tests automatisés réussis, deux E2E Web, APK ARM64 compilé et signé. Voir VERIFICATION_V42.md. Backend Supabase en source, non déployé.
 

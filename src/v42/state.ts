@@ -1,11 +1,12 @@
+import {assertExpansion,newExpansion,type ExpansionState} from "../v43/state.ts";
 import type {Profile} from "../core/profile.ts";
 import {duplicate,transaction} from "../core/profile.ts";
 import type {RandomProvider} from "../engine/types.ts";
 import {defaultArcade,validateArcade,packIds,type ArcadeConfig,type PackId} from "./config.ts";
 import {dropPlinko,plinkoFromPath,type PlinkoResult} from "./plinko.ts";
 export interface PlinkoRecord extends PlinkoResult{id:string;at:number;version:string;balance:string;config:ArcadeConfig["plinko"]}
-export interface Arcade42{config:ArcadeConfig;records:PlinkoRecord[];stats:{turns:number;positive:number;staked:string;reward:string;maxBps:number;slots:Record<string,number>};packUpdatedAt:number}
-export const newArcade=():Arcade42=>({config:duplicate(defaultArcade),records:[],stats:{turns:0,positive:0,staked:"0",reward:"0",maxBps:0,slots:{}},packUpdatedAt:0});
+export interface Arcade42{expansion?:ExpansionState;config:ArcadeConfig;records:PlinkoRecord[];stats:{turns:number;positive:number;staked:string;reward:string;maxBps:number;slots:Record<string,number>};packUpdatedAt:number}
+export const newArcade=():Arcade42=>({expansion:newExpansion(),config:duplicate(defaultArcade),records:[],stats:{turns:0,positive:0,staked:"0",reward:"0",maxBps:0,slots:{}},packUpdatedAt:0});
 export const arcadeFor=(p:Profile)=>p.v4?.arcade??newArcade();
 export function playPlinko(p:Profile,stake:bigint,rng:RandomProvider,id:string,now=Date.now()){
  const n=duplicate(p);if(!n.v4)throw Error("Profil non migré");const a=n.v4.arcade??=newArcade(),c=a.config.plinko;
@@ -30,7 +31,7 @@ export function mergePacks(p:Profile,r:{owned:PackId[];equipped:PackId|null;upda
  const n=duplicate(p);n.inventory=[...new Set([...n.inventory,...r.owned])];if(n.v4){const a=n.v4.arcade??=newArcade();if(r.updatedAt>=a.packUpdatedAt){n.equippedSlots={...n.equippedSlots};if(r.equipped)n.equippedSlots.theme=r.equipped;else delete n.equippedSlots.theme;a.packUpdatedAt=r.updatedAt;}}return n;
 }
 export function assertArcade(p:Profile,a:Arcade42){
- validateArcade(a.config);const nat=(x:unknown)=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0;const amount=(x:unknown)=>typeof x==="string"&&/^\d+$/.test(x);const s=a.stats;
+ validateArcade(a.config);if(a.expansion)assertExpansion(p,a.expansion);const nat=(x:unknown)=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0;const amount=(x:unknown)=>typeof x==="string"&&/^\d+$/.test(x);const s=a.stats;
  if(!nat(a.packUpdatedAt)||!Array.isArray(a.records)||a.records.length>50||new Set(a.records.map(r=>r.id)).size!==a.records.length||!s||![s.turns,s.positive,s.maxBps].every(nat)||s.positive>s.turns||s.turns<a.records.length||![s.staked,s.reward].every(amount)||!s.slots||!Object.values(s.slots).every(nat))throw Error("Sauvegarde Plinko invalide");
  const tx=new Map(p.transactions.map(t=>[t.id,t]));for(const r of a.records){const x=plinkoFromPath(r.config,BigInt(r.stake),r.directions);if(!nat(r.at)||!amount(r.balance)||x.reward!==r.reward||x.net!==r.net||x.slot!==r.slot||x.multiplierBps!==r.multiplierBps||tx.get(r.id+"-bet")?.amount!==String(-BigInt(r.stake))||tx.get(r.id+"-reward")?.amount!==r.reward)throw Error("Historique Plinko invalide");}
 }

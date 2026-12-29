@@ -1,8 +1,9 @@
 import React,{useState} from "react";
-import {View,Text,ScrollView,TextInput,Pressable,Switch,Platform,Share,Alert} from "react-native";
+import {View,Text,ScrollView,TextInput,Pressable,Switch,Platform,Share,Alert} from "../v43/native";
 import {Profile,Settings as Preferences} from "../core/profile.ts";
 import {usePlayer} from "../stores/player";
 import {Button,Label,Txt,Panel,P,styles,Icon} from "./ui";
+import {useLocalBack} from "../v43/theme";
 import {tracks} from "./tracks";
 import type {usePrismAudio} from "./audio";
 function Toggle({title,value,onChange}:{title:string,value:boolean,onChange:(v:boolean)=>void}){
@@ -13,6 +14,7 @@ function Level({title,value,onChange}:{title:string,value:number,onChange:(n:num
 }
 export function Settings({profile:p,audio}:{profile:Profile,audio:ReturnType<typeof usePrismAudio>}){
  const update=usePlayer(s=>s.update),importSave=usePlayer(s=>s.importSave);const [json,setJson]=useState(""),[edit,setEdit]=useState(false),[message,setMessage]=useState(""),[confirm,setConfirm]=useState(false),[expanded,setExpanded]=useState(false);
+ useLocalBack(edit||expanded,()=>{if(edit){setEdit(false);setConfirm(false)}else setExpanded(false)});
  const s=p.settings;
  const change=<K extends keyof Preferences>(key:K,value:Preferences[K])=>{void update(q=>{q.settings[key]=value;return {profile:q,value:null}}).catch(e=>setMessage(String(e)))};
  const exportProgress=async()=>{
@@ -29,5 +31,5 @@ export function Settings({profile:p,audio}:{profile:Profile,audio:ReturnType<typ
  <Txt style={styles.small}>Lecture hors ligne uniquement. La musique s'arrête lorsque l'application n'est plus au premier plan.</Txt></Panel>
  <Panel style={{gap:10}}><Label>Rendu et accessibilité</Label><Toggle title="Vibrations" value={s.vibrations} onChange={v=>change("vibrations",v)}/><Toggle title="Libellés des cristaux (daltonisme)" value={s.colorblind} onChange={v=>change("colorblind",v)}/><Txt>Vitesse des cascades</Txt><View style={{flexDirection:"row",gap:5}}>{([["normal","Normale"],["fast","Rapide"],["reduced","Réduite"]] as const).map(([v,label])=><Button key={v} secondary={s.animation!==v} onPress={()=>change("animation",v)} style={{flex:1}}>{label}</Button>)}</View><Txt>Qualité graphique</Txt><View style={{flexDirection:"row",gap:6}}><Button style={{flex:1}} secondary={s.quality==="standard"} onPress={()=>change("quality","high")}>Haute</Button><Button style={{flex:1}} secondary={s.quality!=="standard"} onPress={()=>change("quality","standard")}>Standard</Button></View></Panel>
  <Panel style={{gap:10}}><Label>Sauvegarde locale</Label><Txt>Profil : {p.nickname} · {p.turns.length} tours enregistrés</Txt><Button secondary onPress={()=>void exportProgress()}>Exporter la progression</Button><Button secondary onPress={()=>{setEdit(!edit);setConfirm(false)}}>Importer une sauvegarde JSON</Button>{edit&&<><TextInput multiline accessibilityLabel="Sauvegarde JSON" placeholder="Collez votre sauvegarde JSON ici" value={json} onChangeText={v=>{setJson(v);setConfirm(false)}} style={{minHeight:100,maxHeight:170,borderWidth:1,borderColor:P.border,borderRadius:9,padding:9,fontSize:12,color:P.ink,textAlignVertical:"top"}}/><Button disabled={!json.trim()} onPress={()=>{if(!confirm){setConfirm(true);setMessage("Attention : l'import remplace la progression actuelle. Confirmez à nouveau.");return;}void importSave(json).then(()=>{setMessage("Sauvegarde importée.");setConfirm(false);setEdit(false)}).catch(e=>setMessage(String(e)))}}>{confirm?"Confirmer le remplacement":"Valider l'import"}</Button></>}{!!message&&<Txt style={{fontSize:12,color:P.muted}}>{message}</Txt>}<Txt style={styles.small}>La sauvegarde est stockée sur cet appareil. Conservez une copie JSON avant de désinstaller.</Txt></Panel>
- <Panel style={{gap:5}}><Label>Prism Nexus · Foodjubi</Label><Txt>Version 0.4.0</Txt><Txt style={styles.small}>Crédits exclusivement virtuels, aucun achat, aucune publicité, aucun retrait, aucune valeur monétaire.</Txt></Panel></ScrollView>
+ <Panel style={{gap:5}}><Label>Prism Nexus · Foodjubi</Label><Txt>Version 0.4.3</Txt><Txt style={styles.small}>Crédits exclusivement virtuels, aucun achat, aucune publicité, aucun retrait, aucune valeur monétaire.</Txt></Panel></ScrollView>
 }

@@ -14,7 +14,7 @@ export interface Cosmetic {
 export const cosmetics: Cosmetic[] = [
   {id:"volcanic",name:"Pack Volcanique",nameEn:"Volcanic Pack",price:"1800000",color:"#c54f24",glyph:"◇",slot:"theme",description:"Obsidienne, braises et gemmes incandescentes",descriptionEn:"Obsidian, embers and glowing gems"},
   {id:"snow",name:"Pack Enneigé",nameEn:"Snow Pack",price:"1800000",color:"#70a9c8",glyph:"◇",slot:"theme",description:"Glace, givre, cristaux et neige",descriptionEn:"Ice, frost, crystals and snow"},
-  {id:"ocean",name:"Océan",nameEn:"Ocean",price:"2500000",color:"#148b98",glyph:"◇",slot:"theme",description:"Transforme Abyssal Surge en univers sous-marin",descriptionEn:"Underwater Abyssal Surge"},
+  {id:"ocean",name:"Océan",nameEn:"Ocean",price:"2500000",color:"#148b98",glyph:"◇",slot:"theme",description:"Transforme toute l’application en univers sous-marin",descriptionEn:"Underwater application theme"},
   {id:"frame-silver",name:"Cadre argent",nameEn:"Silver frame",price:"50000",color:"#9ea8b0",glyph:"◇",slot:"avatar",description:"Cadre métallique du profil",descriptionEn:"Metal profile frame"},
   {id:"banner-marble",name:"Bannière marbre",nameEn:"Marble banner",price:"100000",color:"#d4d7d2",glyph:"◇",slot:"banner",description:"Bannière claire et argentée",descriptionEn:"Silver marble banner"},
   {id:"title-explorer",name:"Explorateur",nameEn:"Explorer",price:"150000",color:"#375d76",glyph:"◇",slot:"title",description:"Titre de profil",descriptionEn:"Profile title"},

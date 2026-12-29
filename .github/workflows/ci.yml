@@ -16,6 +16,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:e2e:v42
+      - run: npm run test:e2e:v43
       - uses: actions/upload-artifact@v4
         with:
           name: prism-web

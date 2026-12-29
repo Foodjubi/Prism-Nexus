@@ -8,7 +8,7 @@ export interface SpinResult {
  reward:string;base:string;cascadeCount:number;scatters:number;freeAwarded:number;
  wave:number[];carry:string;multiplier:string;maxMultiplier:string;appearances:Record<string,number>;
 }
-export type SpinOptions={free?:boolean;positions?:string[][];carry?:string;initial?:Grid;wave?:number[];trace?:boolean;guard?:number};
+export type SpinOptions={free?:boolean;positions?:string[][];carry?:string;initial?:Grid;wave?:number[];trace?:boolean;guard?:number;baseOnly?:boolean};
 export const blankPositions=(c:GameConfig)=>Array.from({length:c.rows},()=>Array(c.cols).fill("0") as string[]);
 const clone=<T>(g:T[][])=>g.map(r=>r.slice());
 export function findGroups(g:Grid,c:GameConfig):{symbol:string;cells:Cell[]}[]{
@@ -42,6 +42,8 @@ export function spinV4(c:GameConfig,bet:bigint,rng:RandomProvider,opt:SpinOption
  let grid=opt.initial?clone(opt.initial).map(row=>row.map(count)):Array.from({length:rows},()=>Array.from({length:cols},draw));
  if(grid.length!==rows||grid.some(r=>r.length!==cols||r.some(id=>!lookupGem.has(id))))throw Error("Grille invalide");
  const initialGrid=clone(grid);
+ const countScatters=(g:Grid)=>g.reduce((n,row)=>n+row.filter(x=>x==="scatter").length,0);
+ let scatters=countScatters(grid);
  let positions=opt.free&&opt.positions?clone(opt.positions):blankPositions(c);
  if(positions.length!==rows||positions.some(r=>r.length!==cols||r.some(x=>!/^\d+$/.test(x))))throw Error("Multiplicateurs invalides");
  const wave=c.id==="abyssal-surge"?(opt.wave??(randomInt(rng,PROBABILITY)<c.wave.chance?Array.from({length:pick(c.wave.counts,rng).value},()=>pick(c.wave.values,rng).value):[])):[];
@@ -59,13 +61,13 @@ export function spinV4(c:GameConfig,bet:bigint,rng:RandomProvider,opt:SpinOption
    // Factors are half units; denominator 20,000 (bps × 2).
    baseNumerator+=b;
    let m=1n;
-   if(c.id==="crystal-rush"){
+   if(c.id==="crystal-rush"&&!opt.baseOnly){
     let sum=0n;for(const cell of g.cells){const v=BigInt(positions[cell.row][cell.col]);if(v>1n)sum+=v;}
     m=sum||1n;maxMultiplier=max(maxMultiplier,m);
     for(const cell of g.cells){const v=BigInt(positions[cell.row][cell.col]);let next=v===0n?BigInt(c.position.initial):v*BigInt(c.position.factor);if(c.position.cap!==null&&next>BigInt(c.position.cap))next=BigInt(c.position.cap);positions[cell.row][cell.col]=String(next);maxMultiplier=max(maxMultiplier,next);}
    }
    const paid=b*m/20000n;
-   if(c.id==="crystal-rush"){reward+=paid;frameReward+=paid;}else frameReward+=b/20000n;
+   if(c.id==="crystal-rush"&&!opt.baseOnly){reward+=paid;frameReward+=paid;}else frameReward+=b/20000n;
    const hit={...g,base:String(b/20000n),reward:String(paid),multiplier:String(m)};matched.push(hit);allGroups.push(hit);
   }
   const removed=groups.flatMap(g=>g.cells);
@@ -77,10 +79,12 @@ export function spinV4(c:GameConfig,bet:bigint,rng:RandomProvider,opt:SpinOption
     for(let col=0;col<cols;col++){let t=rows-1;for(let row=rows-1;row>=0;row--)if(!clear[row*cols+col])after[t--][col]=grid[row][col];for(let row=0;row<=t;row++)after[row][col]=draw();}
     grid=after;
   }
+  scatters=Math.max(scatters,countScatters(grid));
   cascadeCount++;
  }
+ if(opt.baseOnly)reward=baseNumerator/20000n;
  let mult=1n;
- if(c.id==="abyssal-surge"&&baseNumerator>0n){const added=wave.reduce((s,v)=>s+BigInt(v),0n);mult=(carry+added)||1n;if(opt.free)carry+=added;reward=baseNumerator*mult/20000n;maxMultiplier=max(maxMultiplier,mult);}
- const scatters=grid.flat().filter(x=>x==="scatter").length;
+ if(c.id==="abyssal-surge"&&baseNumerator>0n&&!opt.baseOnly){const added=wave.reduce((s,v)=>s+BigInt(v),0n);mult=(carry+added)||1n;if(opt.free)carry+=added;reward=baseNumerator*mult/20000n;maxMultiplier=max(maxMultiplier,mult);}
+
  return {initialGrid,finalGrid:grid,positions,frames,groups:allGroups,reward:String(reward),base:String(baseNumerator/20000n),cascadeCount,scatters,freeAwarded:lookup(opt.free?c.bonus.free:c.bonus.paid,scatters),wave,carry:String(carry),multiplier:String(mult),maxMultiplier:String(maxMultiplier),appearances};
 }

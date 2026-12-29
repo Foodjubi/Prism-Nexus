@@ -1,3 +1,5 @@
+import {upgradeArcade} from "../v42/config.ts";
+import {newExpansion} from "../v43/state.ts";
 import {newArcade,assertArcade,type Arcade42} from "../v42/state.ts";
 import type {Profile} from "../core/profile.ts";
 import {createProfile, duplicate,transaction} from "../core/profile.ts";
@@ -23,7 +25,7 @@ export interface V4State {
 }
 export const emptyStat=():Stat4=>({turns:0,free:0,positive:0,groups:0,cells:0,cascades:0,maxCascade:0,maxGroup:0,maxMultiplier:"1",bonus:0,scatters:0,staked:"0",reward:"0",credited:"0",appearances:{},groupsBy:{}});
 export const newState=():V4State=>({schema:4,arcade:newArcade(),records:{"crystal-rush":[],"abyssal-surge":[]},stats:{"crystal-rush":emptyStat(),"abyssal-surge":emptyStat()},bonuses:{},wheel:[],configs:{},nicknameAt:0,publicProfile:false,profileRevision:0});
-export function migrateV4(p:Profile):Profile { const next=duplicate(p);next.v4??=newState();next.v4.arcade??=newArcade();return next; }
+export function migrateV4(p:Profile):Profile { const next=duplicate(p);next.v4??=newState();next.v4.arcade??=newArcade();next.v4.arcade.config=upgradeArcade(next.v4.arcade.config);next.v4.arcade.expansion??=newExpansion();return next; }
 export function createV4Profile(n:string,id:string,now=Date.now()):Profile{
  const p=createProfile(n,id,now);p.balance="1000000";p.transactions[0].amount=p.balance;p.transactions[0].balance=p.balance;p.v4=newState();return p;
 }

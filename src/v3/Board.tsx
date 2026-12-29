@@ -1,5 +1,5 @@
 import React,{useEffect,useRef} from "react";
-import {View,Text,Animated,Image,Platform,Easing,StyleSheet} from "react-native";
+import {View,Text,Animated,Image,Platform,Easing,StyleSheet} from "../v43/native";
 import type {GravityMove,Grid} from "../engine/types.ts";
 import {images} from "./art";
 import {P} from "./ui";

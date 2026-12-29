@@ -1,8 +1,8 @@
-# Prism Nexus — V0.4.2
+# Prism Nexus — V0.4.3
 **Foodjubi · Jeux arcade originaux · Crédits exclusivement fictifs.**
 
 Application React Native/Expo Android ARM64, également exportable en Web/PWA.
-Trois jeux dans le catalogue Machines / Événements / Tables : **Crystal Rush** (7×7, groupes orthogonaux, multiplicateurs de positions) et **Abyssal Surge** (6×5, huit symboles dispersés, vagues), et **Plinko** (16 rangées, 17 cases). Roue quotidienne, cosmétiques, thème Océan, packs Volcanique et Enneigé, historique, collection, statistiques, profil invité, réglages audio et sauvegardes hors ligne. Aucun dépôt, retrait, achat intégré ni publicité.
+Sept jeux dans le catalogue Machines / Événements / Tables : **Crystal Rush** (7×7, groupes orthogonaux, multiplicateurs de positions) et **Abyssal Surge** (6×5, huit symboles dispersés, vagues), **Plinko** (16 rangées, 17 cases et lancement continu), **Prism Fusion**, **Sky Flight**, **Rocket Rise** et **Chicken Wheel**. Les trois thèmes sont globaux et prévisualisables gratuitement ; boutique en liste ou carrousel. Roue quotidienne, cosmétiques, thème Océan, packs Volcanique et Enneigé, historique, collection, statistiques, profil invité, réglages audio et sauvegardes hors ligne. Aucun dépôt, retrait, achat intégré ni publicité.
 
 ## Installer
 Sur Android, ouvrir l'APK puis autoriser l'installation depuis cette source si demandé. Même identifiant et certificat de développement que la V3 native ; sauvegarder la progression avant installation. L'ancienne édition WebView V2/Migration possède un identifiant différent. Utiliser son export et l'import V4 si nécessaire. L'APK est ARM64, Android 7+, ciblant API 36. Ne pas désinstaller l'ancienne application avant export.
@@ -20,6 +20,8 @@ node --experimental-transform-types scripts/simulate-plinko.ts 100000 20261229
 # Avec Chromium installé, ou Chromium fourni pour Linux :
 SERVER_CHROMIUM=1 npm run test:e2e
 SERVER_CHROMIUM=1 npm run test:e2e:v42
+SERVER_CHROMIUM=1 npm run test:e2e:v43
+npm run simulate:v43 -- 100000 20261230
 npm run build:apk
 ```
 Android : `android/app/build/outputs/apk/release/app-release.apk`.
@@ -35,13 +37,17 @@ Windows : `cd android` puis `gradlew.bat assembleRelease -PreactNativeArchitectu
 - `src/v4/state.ts`, `src/database` : transactions, bonus récupérables, migration et journal.
 - `src/v4/Board.tsx`, `Machine.tsx`, `Screens.tsx` : présentation, navigation, thème et roue.
 - `backend` : SQL Supabase, Edge Function, admin web, scripts de sauvegarde.
+- `src/v43` : thème global, extension des jeux, moteur de Fusion/parcours, sauvegarde et aperçus.
 - `src/v3`, anciens modules : compatibilité de sauvegarde et tests de régression.
 - `assets/v4` : symboles et animaux 3D précalculés, fond Océan, roue et effets originaux. Les 20 miniatures musicales originales V3 restent disponibles.
 
 ## Connectivité
-Le choix Supabase est validé. Aucun serveur n'a été déployé ; l'APK reste jouable intégralement hors ligne. Le client et les sources serveur préparent comptes Google/e-mail, statistiques compétitives serveur, amis, publication versionnée et administration. Configurer un projet réel avec [backend/README.md](backend/README.md). Les opérations connectées restent à tester sur ce projet ; aucune partie locale ne devient compétitive. L'économie locale est conservée à part. Les sauvegardes par appareil sont distinctes et restaurables manuellement, sans fusion automatique des montants. Les packs personnels disposent d’une synchronisation séparée (fusion des possessions et dernier équipement), à tester sur une instance Supabase réelle.
+Le choix Supabase est validé. Le projet Supabase existant a été vérifié actif avec les migrations et l’API V4.2. Le remplacement de son API de production par V4.3 est une opération distincte, qui exige une autorisation explicite. L’APK reste jouable intégralement hors ligne. Le client et les sources serveur préparent comptes Google/e-mail, statistiques compétitives serveur, amis, publication versionnée et administration. Configurer un projet réel avec [backend/README.md](backend/README.md). Les opérations connectées restent à tester sur ce projet ; aucune partie locale ne devient compétitive. L'économie locale est conservée à part. Les sauvegardes par appareil sont distinctes et restaurables manuellement, sans fusion automatique des montants. Les packs personnels disposent d’une synchronisation séparée (fusion des possessions et dernier équipement), à tester sur une instance Supabase réelle.
 
 ## Documentation
+- [Mécaniques V4.3](docs/MECANIQUES_V43.md)
+- [Rapport V4.3](docs/VERIFICATION_V43.md)
+- [Simulations V4.3](docs/simulation-v43.jsonl)
 - [Mécaniques V4.2](docs/MECANIQUES_V42.md)
 - [Mécaniques V4](docs/MECANIQUES_V4.md)
 - [Rapport de vérification V4.2](docs/VERIFICATION_V42.md)

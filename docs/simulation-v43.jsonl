@@ -1,0 +1,4 @@
+{"id":"prism-fusion","turns":100000,"seed":20261230,"returnObserved":0.812963505,"baseReturn":0.18197835,"theoreticalReturn":null,"positive":0.2507,"wins":0.7098,"max":"301500","hist":{"0":29020,"0–1×":45910,"2–10×":10552,"1–2×":14240,"10–100×":278}}
+{"id":"sky-flight","turns":100000,"seed":20261230,"returnObserved":0.79206,"baseReturn":null,"theoreticalReturn":0.7878081285999999,"positive":0.39603,"wins":0.39603,"max":"20000","hist":{"0":60397,"2–10×":39603}}
+{"id":"rocket-rise","turns":100000,"seed":20261230,"returnObserved":0.852,"baseReturn":null,"theoreticalReturn":0.847288609443,"positive":0.284,"wins":0.284,"max":"30000","hist":{"0":71600,"2–10×":28400}}
+{"id":"chicken-wheel","turns":100000,"seed":20261230,"returnObserved":0.819875,"baseReturn":null,"theoreticalReturn":0.8205291788592803,"positive":0.32795,"wins":0.32795,"max":"25000","hist":{"0":67205,"2–10×":32795}}

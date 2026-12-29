@@ -1,10 +1,11 @@
-import {defaultArcade,validateArcade,packIds,type ArcadeConfig} from "../_shared/v42/config.ts";
+import {expansionIds,defaultExpansion,expansionBet,runExpansion,type ExpansionId} from "../_shared/v43/games.ts";
+import {defaultArcade,validateArcade,upgradeArcade,packIds,type ArcadeConfig} from "../_shared/v42/config.ts";
 import {dropPlinko} from "../_shared/v42/plinko.ts";
 import {machines,gameIds,validateConfig,type GameConfig,type MachineId} from "../_shared/v4/config.ts";
 import {spinV4,blankPositions} from "../_shared/v4/engine.ts";
 const url=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const allowedOrigin=Deno.env.get("PRISM_ADMIN_ORIGIN")??"*";
-const headers={"Content-Type":"application/json","Access-Control-Allow-Origin":allowedOrigin,"Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store"};
+const allowedOrigins=new Set((Deno.env.get("PRISM_ADMIN_ORIGIN")??"https://foodjubi.github.io,http://localhost:8080,http://127.0.0.1:8080").split(",").map(x=>x.trim()).filter(x=>x&&x!=="*"));
+const headers={"Content-Type":"application/json","Vary":"Origin","Access-Control-Allow-Headers":"authorization,apikey,content-type,x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store"};
 const json=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers});
 const fail=(msg:string,status=400):never=>{throw Object.assign(Error(msg),{status})};
 const uuid=(s:unknown):s is string=>typeof s==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
@@ -28,7 +29,7 @@ async function config(id:MachineId):Promise<GameConfig>{
 }
 async function arcadeConfig():Promise<ArcadeConfig>{
  const a=await row("prism_active","machine=eq.arcade-v42&select=version");if(!a)return defaultArcade;
- const c=await row("prism_configs","machine=eq.arcade-v42&version=eq."+enc(a.version)+"&select=config");return validateArcade(c.config);
+ const c=await row("prism_configs","machine=eq.arcade-v42&version=eq."+enc(a.version)+"&select=config");return upgradeArcade(c.config);
 }
 function payloadOf(token:string){try{return JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));}catch{return {};}}
 async function identify(req:Request){
@@ -60,7 +61,7 @@ function validateSimulation(c:GameConfig){
  const rng=seeded(91201);let freeAward=0;for(let i=0;i<1000;i++){const r=spinV4(c,10000n,rng,{trace:false,free:true,guard:250});freeAward+=r.freeAwarded;}
  if(freeAward/1000>.7)fail("Redéclenchement potentiellement instable. Corrigez la configuration.");
 }
-Deno.serve(async(req)=>{
+async function handle(req:Request){
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers});
  if(req.method!=="POST")return json({error:"Method not allowed"},405);
  try{
@@ -70,9 +71,13 @@ Deno.serve(async(req)=>{
   const {action,payload:p={}}=JSON.parse(raw);
   if(action==="account")return json(await account(a));
   if(action==="configs")return json(await Promise.all(gameIds.map(config)));
-  if(action==="arcadeConfig")return json(await arcadeConfig());
+  if(action==="arcadeConfig"){const c=await arcadeConfig();if(p.client==="v43")return json(c);const {expansion,cosmeticPrices,...legacy}=c;return json({...legacy,catalog:legacy.catalog.filter(x=>!expansionIds.includes(x.id as ExpansionId)),packs:legacy.packs.map(x=>x.id==="ocean"?{...x,content:x.content.filter(k=>!k.startsWith("plinko"))}:x)});}
+
+  if(action==="testExpansion"){
+   admin(a,"config");const c=upgradeArcade(validateArcade(p.config)).expansion!,turns=p.turns??1000,seed=p.seed??42;if(!Number.isSafeInteger(turns)||turns<1||turns>1000||!Number.isSafeInteger(seed))fail("Simulation limitée à 1 000 manches serveur");const data=[];for(const id of expansionIds){const rng=seeded(seed),stake=BigInt(expansionBet(c,id).min);let sum=0n,positive=0;for(let i=0;i<turns;i++){const r=runExpansion(c,id,stake,rng);sum+=BigInt(r.reward);if(BigInt(r.net)>0n)positive++;}data.push({id,turns,seed,gross:String(sum),staked:String(stake*BigInt(turns)),positive});}return json(data);
+  }
   if(action==="publishArcade"){
-   admin(a,"config");const c=validateArcade(p.config),published={...c,version:new Date().toISOString().replace(/[:.]/g,"-")+"-"+crypto.randomUUID().slice(0,8)};
+   admin(a,"config");const draft=validateArcade(p.config),active=await arcadeConfig();const c=draft.expansion?draft:validateArcade({...draft,expansion:active.expansion,cosmeticPrices:active.cosmeticPrices,catalog:[...draft.catalog,...active.catalog.filter(x=>expansionIds.includes(x.id as ExpansionId))],packs:draft.packs.map(x=>x.id==="ocean"?{...x,content:[...new Set([...x.content,...(active.packs.find(p=>p.id==="ocean")?.content.filter(k=>k.startsWith("plinko"))??[])])]}:x)}),published={...c,version:new Date().toISOString().replace(/[:.]/g,"-")+"-"+crypto.randomUUID().slice(0,8)};
    await rpc("prism_publish",{p_actor:uid,p_machine:"arcade-v42",p_version:published.version,p_config:published});return json(published);
   }
   if(action==="arcadeVersions"){admin(a,"config");return json(await rest("prism_configs?machine=eq.arcade-v42&select=version,config&order=published_at.desc&limit=100"));}
@@ -89,6 +94,15 @@ Deno.serve(async(req)=>{
    const r=dropPlinko(c,stake,random),record={...r,id:p.id,at:Date.now(),machine:"plinko",version:aconf.version,config:c,debit:String(stake),credited:r.reward,cascadeCount:0,groups:[],maxMultiplier:String(r.multiplierBps/10000)};
    const out=await rpc("prism_commit_spin",{p_player:uid,p_id:p.id,p_machine:"plinko",p_version:aconf.version,p_revision:w.revision,p_stake:String(stake),p_debit:String(stake),p_credit:r.reward,p_record:record,p_result:{...r,appearances:{[c.rows+":"+r.slot]:1},positions:[]},p_next_bonus:null});
    return json({...out,account:await account(a)});
+  }
+  if(action==="expansionSpin"){
+   if(!uuid(p.id)||!amount(p.stake)||!expansionIds.includes(p.machine))fail("Identifiant, jeu ou mise invalide");const id=p.machine as ExpansionId;
+   const prior=await row("prism_spins","player=eq."+uid+"&id=eq."+p.id+"&select=reply,machine");if(prior){if(prior.machine!==id||!prior.reply)fail("Tour déjà enregistré",409);return json({...prior.reply,account:await account(a)});}
+   const ac=await arcadeConfig(),c=ac.expansion??defaultExpansion,b=expansionBet(c,id),stake=BigInt(p.stake),w=await row("prism_wallets","player=eq."+uid+"&select=balance,revision");
+   if(p.version!==ac.version)fail("Configuration modifiée. Rechargez le jeu.",409);if(!ac.catalog.find(x=>x.id===id)?.available||stake<BigInt(b.min)||stake>BigInt(b.max)||a.role!=="owner"&&stake>BigInt(w.balance))fail("Mise ou disponibilité invalide");
+   const r=runExpansion(c,id,stake,random),record={id:p.id,at:Date.now(),machine:id,version:ac.version,stake:r.stake,debit:r.stake,reward:r.reward,credited:r.reward,net:r.net,multiplierBps:r.multiplierBps,maxMultiplier:String(r.multiplierBps/10000),kind:r.kind,config:c,cascadeCount:r.kind==="fusion"?r.crystals.cascadeCount:0,groups:r.kind==="fusion"?r.crystals.groups.map(g=>({symbol:g.symbol,size:g.cells.length,reward:g.base})):[],scatters:r.kind==="fusion"?r.crystals.scatters:0,...(r.kind==="fusion"?{base:r.base,factors:r.factors}:{passed:r.passed,attempts:r.attempts,success:r.success})};
+   const result={...r,appearances:r.kind==="fusion"?r.crystals.appearances:{["steps:"+r.passed]:1},positions:[]};
+   const out=await rpc("prism_commit_spin",{p_player:uid,p_id:p.id,p_machine:id,p_version:ac.version,p_revision:w.revision,p_stake:r.stake,p_debit:r.stake,p_credit:r.reward,p_record:record,p_result:result,p_next_bonus:null});return json({...out,account:await account(a)});
   }
   if(action==="profile"){
    const name=String(p.nickname??"").trim();if(name.length<1||name.length>24||typeof p.public!=="boolean")fail("Profil invalide");
@@ -125,7 +139,7 @@ Deno.serve(async(req)=>{
    return json({account:await account(a),bonuses,spins});
   }
   if(action==="ranking"){
-   const id=p.machine==="plinko"?"plinko":idOf(p.machine),c=id==="plinko"?await arcadeConfig():await config(id),d=new Date(),start=p.period==="day"?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())):p.period==="season"?new Date(Date.UTC(d.getUTCFullYear(),Math.floor(d.getUTCMonth()/3)*3,1)):new Date(0);
+   const id=p.machine==="plinko"||expansionIds.includes(p.machine)?p.machine:idOf(p.machine),c=id==="plinko"||expansionIds.includes(id)?await arcadeConfig():await config(id),d=new Date(),start=p.period==="day"?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())):p.period==="season"?new Date(Date.UTC(d.getUTCFullYear(),Math.floor(d.getUTCMonth()/3)*3,1)):new Date(0);
    if(!["cascade","group","multiplier","achievement","collection"].includes(p.metric)||!["day","season","all"].includes(p.period))fail("Filtre invalide");
    return json(await rpc("prism_ranking",{p_player:uid,p_machine:id,p_version:c.version,p_since:start.toISOString(),p_metric:p.metric,p_friends:!!p.friends}));
   }
@@ -166,4 +180,5 @@ Deno.serve(async(req)=>{
   }
   return fail("Action inconnue",404);
  }catch(e){const err=e as Error&{status?:number};return json({error:err.status?err.message:"Erreur technique, aucun résultat compétitif partiel"},err.status??500)}
-});
+}
+Deno.serve(async(req)=>{const origin=req.headers.get("Origin");if(origin&&!allowedOrigins.has(origin))return json({error:"Origine non autorisée"},403);const response=await handle(req);if(origin)response.headers.set("Access-Control-Allow-Origin",origin);return response;});
