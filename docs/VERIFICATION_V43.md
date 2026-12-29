@@ -6,7 +6,7 @@ Date : 30 décembre 2026. Vérification sur environnement Linux automatisé ; au
 - 73 tests unitaires, d’intégration simulée et de propriétés : 73 réussis, 0 échec. Contrats Fusion, étapes, Scatters, migration, transactions et récupération, Plinko, CORS, rôle/MFA, autorité serveur simulée.
 - TypeScript strict : vérification réussie.
 - Export Expo Web/PWA : produit et ressources hors ligne mises en cache.
-- E2E V4.3 initial : réussi. Quatre nouveaux jeux et résultats transactionnels, Plinko maintien/relâchement, 21 aperçus sans débit, achat/équipement des trois thèmes, préférence persistante, navigation et mode hors ligne, 360×740, 390×844, 412×915 et 768×1024. Captures inspectées visuellement ; correction du contraste Océan.
+- E2E V4.3 initial et final : réussis. Le second passage intermédiaire a révélé une course dans le test lui-même (le popup de victoire était encore ouvert) ; la suite attend désormais la fin réelle et ferme le popup avant navigation. Le dernier passage a validé également Retour (Escape Web), arrêt des nouveaux lancements en arrière-plan et résultat positif avec popup. Quatre nouveaux jeux et résultats transactionnels, Plinko maintien/relâchement, 21 aperçus sans débit, achat/équipement des trois thèmes, préférence persistante, navigation et mode hors ligne, 360×740, 390×844, 412×915 et 768×1024. Captures inspectées visuellement ; correction du contraste Océan.
 - Simulations reproductibles : 400 000 tours (100 000 par nouveau jeu), graine 20261230 ; données et résultats dans simulation-v43.jsonl et MECANIQUES_V43.md.
  
 - Régressions V4 et V4.2 sur le dernier export : réussies, avec tests d’audio, reprise, bonus, roue, Plinko, packs et trois jeux hors ligne.
