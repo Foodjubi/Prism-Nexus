@@ -1,6 +1,7 @@
 /// <reference path="../backend/deno-shim.d.ts" />
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {defaultArcade} from "../src/v42/config.ts";
 import {crystal} from "../src/v4/config.ts";
 const uid="a1000000-0000-4000-8000-000000000001",spinId="a2000000-0000-4000-8000-000000000002";
 let handle:(r:Request)=>Response|Promise<Response>,role="player",aal="aal1",provider="google",verifyAuth=true,stored:unknown=null,balance="1000000",revision=0;
@@ -15,7 +16,7 @@ globalThis.fetch=async(input,init)=>{
  if(path.endsWith("/prism_roles"))return respond(role==="player"?[]:[{role,permissions:["config"]}]);
  if(path.endsWith("/prism_active"))return respond([]);
  if(path.endsWith("/prism_bonuses"))return respond([]);
- if(path.endsWith("/prism_spins"))return respond(stored&&query.includes("id=eq.")?[{reply:stored}]:[]);
+ if(path.endsWith("/prism_spins"))return respond(stored&&query.includes("id=eq.")?[{reply:stored,machine:(stored as any)?.record?.machine}]:[]);
  if(path.endsWith("/prism_commit_spin")){
   assert.equal(body.p_player,uid);assert.equal(body.p_id,spinId);assert.equal(body.p_debit,"1000");assert.notEqual(body.p_credit,"9999999999999999");
   balance=String(BigInt(balance)-BigInt(body.p_debit)+BigInt(body.p_credit));revision++;
@@ -24,6 +25,7 @@ globalThis.fetch=async(input,init)=>{
  }
  if(path.endsWith("/prism_publish"))return respond(null);
  if(path.endsWith("/prism_save"))return respond(true);
+ if(path.endsWith("/prism_merge_packs"))return respond({owned:body.p_owned,equipped:body.p_equipped,updatedAt:body.p_updated});
  return respond({message:"Unhandled mock path "+path},400);
 };
 await import("../backend/supabase/functions/prism-api/index.ts");
@@ -53,4 +55,11 @@ test("Edge verified spin ignores client score, checks stake, uses idempotent sto
 test("Edge personal snapshot not used as verified credit",async()=>{
  calls.length=0;const r=await request("sync",{device:uid,revision:1,snapshot:{id:uid,balance:"999999999999999999",v4:{schema:4}}});assert.equal(r.status,200);
  assert(calls.some(c=>c.path.endsWith("/prism_save")));assert(!calls.some(c=>c.path.endsWith("/prism_commit_spin")||c.path.endsWith("/prism_admin_grant")));
+});
+
+test("Plinko server accepts only authoritative result and replay",async()=>{
+ stored=null;balance="1000000";revision=0;calls.length=0;const r=await request("plinkoSpin",{id:spinId,stake:"1000",reward:"9999999999999999",directions:Array(16).fill(0)});assert.equal(r.status,200);const a=await r.json();assert.equal(a.record.directions.length,16);assert.equal(a.record.slot,a.record.directions.reduce((s:number,d:number)=>s+d,0));assert.notEqual(a.record.reward,"9999999999999999");const again=await request("plinkoSpin",{id:spinId,stake:"1000"});assert.equal(again.status,200);assert.equal(calls.filter(x=>x.path.endsWith("/prism_commit_spin")).length,1)
+});
+test("V4.2 admin configuration needs MFA and pack sync does not touch wallet",async()=>{
+ role="player";aal="aal2";assert.equal((await request("publishArcade",{config:defaultArcade})).status,403);role="owner";assert.equal((await request("publishArcade",{config:defaultArcade})).status,200);role="player";aal="aal1";calls.length=0;assert.equal((await request("syncPacks",{owned:["volcanic"],equipped:"snow",updatedAt:0})).status,400);const sync=await request("syncPacks",{owned:["snow"],equipped:"snow",updatedAt:1});assert.equal(sync.status,200);assert.deepEqual((await sync.json()).owned,["snow"]);assert(!calls.some(x=>x.path.endsWith("/prism_commit_spin")));
 });

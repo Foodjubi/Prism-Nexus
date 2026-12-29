@@ -1,3 +1,4 @@
+import {newArcade,assertArcade,type Arcade42} from "../v42/state.ts";
 import type {Profile} from "../core/profile.ts";
 import {createProfile, duplicate,transaction} from "../core/profile.ts";
 import type {Grid,RandomProvider} from "../engine/types.ts";
@@ -16,13 +17,13 @@ export interface Stat4 {
 }
 export interface Wheel4 {id:string;at:number;sector:string;reward:string;cosmetic?:string;}
 export interface V4State {
- schema:4;records:Record<MachineId,Record4[]>;stats:Record<MachineId,Stat4>;
+ schema:4;arcade?:Arcade42;records:Record<MachineId,Record4[]>;stats:Record<MachineId,Stat4>;
  bonuses:Partial<Record<MachineId,Bonus4>>;wheel:Wheel4[];configs:Partial<Record<MachineId,GameConfig>>;
  nicknameAt:number;publicProfile:boolean;profileRevision:number;
 }
 export const emptyStat=():Stat4=>({turns:0,free:0,positive:0,groups:0,cells:0,cascades:0,maxCascade:0,maxGroup:0,maxMultiplier:"1",bonus:0,scatters:0,staked:"0",reward:"0",credited:"0",appearances:{},groupsBy:{}});
-export const newState=():V4State=>({schema:4,records:{"crystal-rush":[],"abyssal-surge":[]},stats:{"crystal-rush":emptyStat(),"abyssal-surge":emptyStat()},bonuses:{},wheel:[],configs:{},nicknameAt:0,publicProfile:false,profileRevision:0});
-export function migrateV4(p:Profile):Profile { const next=duplicate(p);next.v4??=newState();return next; }
+export const newState=():V4State=>({schema:4,arcade:newArcade(),records:{"crystal-rush":[],"abyssal-surge":[]},stats:{"crystal-rush":emptyStat(),"abyssal-surge":emptyStat()},bonuses:{},wheel:[],configs:{},nicknameAt:0,publicProfile:false,profileRevision:0});
+export function migrateV4(p:Profile):Profile { const next=duplicate(p);next.v4??=newState();next.v4.arcade??=newArcade();return next; }
 export function createV4Profile(n:string,id:string,now=Date.now()):Profile{
  const p=createProfile(n,id,now);p.balance="1000000";p.transactions[0].amount=p.balance;p.transactions[0].balance=p.balance;p.v4=newState();return p;
 }
@@ -50,6 +51,7 @@ export function spinWheel(p:Profile,rng:RandomProvider,id:string,now=Date.now())
 export function playV4(p:Profile,m:MachineId,bet:bigint,rng:RandomProvider,id:string,now=Date.now(),fixture?:{initial:Grid;wave?:number[]}):{profile:Profile;record:Record4;result:SpinResult}{
  const n=migrateV4(p),v=n.v4!,bonus=v.bonuses[m],free=!!bonus,conf=configFor(n,m);
  if(!id||n.transactions.some(t=>t.id===id+"-spin"||t.id===id+"-bet"||t.id===id+"-reward"))throw Error("Tour déjà enregistré");
+ if(!free&&v.arcade?.config.catalog.find(e=>e.id===m)?.available===false)throw Error("Machine temporairement indisponible");
  const stake=free?BigInt(bonus.stake):bet;
  if(!free&&(stake<BigInt(conf.bet.min)||stake>BigInt(conf.bet.max)||stake>BigInt(n.balance)))throw Error("Mise hors limites ou solde insuffisant");
  const r=spinV4(conf,stake,rng,{free,positions:bonus?.positions,carry:bonus?.carry,initial:fixture?.initial,wave:fixture?.wave});
@@ -83,6 +85,7 @@ export function updateNickname(p:Profile,name:string,now=Date.now()){
 export function assertV4(p:Profile){
  const v=p.v4!,bad=(msg:string):never=>{throw Error("Sauvegarde V4 invalide : "+msg)},nat=(x:unknown)=>typeof x==="number"&&Number.isSafeInteger(x)&&x>=0,amount=(x:unknown)=>typeof x==="string"&&/^\d+$/.test(x);
  if(v.schema!==4||!nat(v.nicknameAt)||!nat(v.profileRevision)||typeof v.publicProfile!=="boolean"||!v.records||!v.stats||!v.bonuses||!v.configs||!Array.isArray(v.wheel)||v.wheel.length>50)bad("structure");
+ if(v.arcade)assertArcade(p,v.arcade);
  const tx=new Map(p.transactions.map(t=>[t.id,t]));
  for(const m of gameIds){
   const c=v.configs[m];if(c){validateConfig(c);if(c.id!==m)bad("configuration");}

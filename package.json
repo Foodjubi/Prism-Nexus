@@ -1,6 +1,6 @@
 {
   "name": "prism-nexus",
-  "version": "0.4.0",
+  "version": "0.4.2",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -18,7 +18,9 @@
     "test:e2e": "node scripts/e2e-v4.mjs",
     "format": "prettier --write app src scripts tests",
     "build:apk": "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
-    "simulate:v4": "node --experimental-transform-types scripts/simulate-v4.ts"
+    "simulate:v4": "node --experimental-transform-types scripts/simulate-v4.ts",
+    "test:e2e:v42": "node scripts/e2e-v42.mjs",
+    "simulate:plinko": "node --experimental-transform-types scripts/simulate-plinko.ts"
   },
   "dependencies": {
     "expo": "~54.0.0",

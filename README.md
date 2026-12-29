@@ -1,8 +1,8 @@
-# Prism Nexus — V0.4.0
+# Prism Nexus — V0.4.2
 **Foodjubi · Jeux arcade originaux · Crédits exclusivement fictifs.**
 
 Application React Native/Expo Android ARM64, également exportable en Web/PWA.
-Deux machines en accès direct depuis le catalogue : **Crystal Rush** (7×7, groupes orthogonaux, multiplicateurs de positions) et **Abyssal Surge** (6×5, huit symboles dispersés, vagues). Roue quotidienne, cosmétiques et thème Océan, historique, collection, statistiques, profil invité, réglages audio et sauvegardes hors ligne. Aucun dépôt, retrait, achat intégré ni publicité.
+Trois jeux dans le catalogue Machines / Événements / Tables : **Crystal Rush** (7×7, groupes orthogonaux, multiplicateurs de positions) et **Abyssal Surge** (6×5, huit symboles dispersés, vagues), et **Plinko** (16 rangées, 17 cases). Roue quotidienne, cosmétiques, thème Océan, packs Volcanique et Enneigé, historique, collection, statistiques, profil invité, réglages audio et sauvegardes hors ligne. Aucun dépôt, retrait, achat intégré ni publicité.
 
 ## Installer
 Sur Android, ouvrir l'APK puis autoriser l'installation depuis cette source si demandé. Même identifiant et certificat de développement que la V3 native ; sauvegarder la progression avant installation. L'ancienne édition WebView V2/Migration possède un identifiant différent. Utiliser son export et l'import V4 si nécessaire. L'APK est ARM64, Android 7+, ciblant API 36. Ne pas désinstaller l'ancienne application avant export.
@@ -16,8 +16,10 @@ npm test
 npm run build:web
 npm run serve:web
 npm run simulate:v4 -- 100000 20261229
+node --experimental-transform-types scripts/simulate-plinko.ts 100000 20261229
 # Avec Chromium installé, ou Chromium fourni pour Linux :
 SERVER_CHROMIUM=1 npm run test:e2e
+SERVER_CHROMIUM=1 npm run test:e2e:v42
 npm run build:apk
 ```
 Android : `android/app/build/outputs/apk/release/app-release.apk`.
@@ -37,11 +39,12 @@ Windows : `cd android` puis `gradlew.bat assembleRelease -PreactNativeArchitectu
 - `assets/v4` : symboles et animaux 3D précalculés, fond Océan, roue et effets originaux. Les 20 miniatures musicales originales V3 restent disponibles.
 
 ## Connectivité
-Le choix Supabase est validé. Aucun serveur n'a été déployé ; l'APK reste jouable intégralement hors ligne. Le client et les sources serveur préparent comptes Google/e-mail, statistiques compétitives serveur, amis, publication versionnée et administration. Configurer un projet réel avec [backend/README.md](backend/README.md). Les opérations connectées restent à tester sur ce projet ; aucune partie locale ne devient compétitive. L'économie locale est conservée à part. Les sauvegardes par appareil sont distinctes et restaurables manuellement, sans fusion automatique des montants.
+Le choix Supabase est validé. Aucun serveur n'a été déployé ; l'APK reste jouable intégralement hors ligne. Le client et les sources serveur préparent comptes Google/e-mail, statistiques compétitives serveur, amis, publication versionnée et administration. Configurer un projet réel avec [backend/README.md](backend/README.md). Les opérations connectées restent à tester sur ce projet ; aucune partie locale ne devient compétitive. L'économie locale est conservée à part. Les sauvegardes par appareil sont distinctes et restaurables manuellement, sans fusion automatique des montants. Les packs personnels disposent d’une synchronisation séparée (fusion des possessions et dernier équipement), à tester sur une instance Supabase réelle.
 
 ## Documentation
+- [Mécaniques V4.2](docs/MECANIQUES_V42.md)
 - [Mécaniques V4](docs/MECANIQUES_V4.md)
-- [Rapport de vérification](docs/VERIFICATION_V4.md)
+- [Rapport de vérification V4.2](docs/VERIFICATION_V42.md)
 - [Données de simulation](docs/simulation-v4-production.jsonl)
 - [Etat de version](docs/ETAT_VERSION.md)
 - [Changelog](CHANGELOG.md)

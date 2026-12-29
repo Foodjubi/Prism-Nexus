@@ -21,6 +21,7 @@ export const tracks = [
   {id:19,title:"Soft Horizon",genre:"Électronique",seconds:20.1,asset:require("../../assets/v3/audio/track-19.mp3")},
 ] as const;
 export const effects = {
+  volcanic:require("../../assets/v42/volcanic.mp3"),snow:require("../../assets/v42/snow.mp3"),peg:require("../../assets/v42/peg.mp3"),
   wave:require("../../assets/v4/wave.mp3"),
   wheel:require("../../assets/v4/wheel-spin.mp3"),
   bubble:require("../../assets/v4/bubble.mp3"),

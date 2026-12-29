@@ -1,4 +1,12 @@
 # Changelog
+## 0.4.2 — 29 décembre 2026
+- Catalogue configurable : Machines, Événements, Tables.
+- Plinko original 16 rangées/17 cases, distributions exactes, trajectoire déterministe animée, statistiques indépendantes et historique de 50 billes.
+- Packs Volcanique et Enneigé, 3D précalculée, particules, effets sonores, aperçus gratuits, achat et équipement transactionnels. Thème Océan préservé.
+- Écran détaillé de résultat net positif pour les trois jeux ; multiplicateurs de vague animés en chute dans Abyssal Surge.
+- API Plinko autoritative, publication/restauration du catalogue et packs versionnés, synchronisation des cosmétiques personnels ; SQL et serveurs non déployés.
+- Compatibilité des sauvegardes 0.4.0 et des bonus en cours, aucun argent réel ni publicité.
+
 ## 0.4.0 — 29 décembre 2026
 - Deux machines : Crystal Rush et Abyssal Surge, avec gravité commune, multiplicateurs de positions ou vagues.
 - Rééquilibrage validé ; monnaie exacte, bonus atomiques, conservation des sauvegardes V3.

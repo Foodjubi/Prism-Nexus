@@ -2,7 +2,7 @@
   "expo": {
     "name": "Prism Nexus",
     "slug": "prism-nexus",
-    "version": "0.4.0",
+    "version": "0.4.2",
     "scheme": "prismnexus",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -24,7 +24,7 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#f4f3f1"
       },
-      "versionCode": 4
+      "versionCode": 6
     },
     "ios": {
       "bundleIdentifier": "fr.foodjubi.prismnexus",

@@ -1,3 +1,5 @@
+import {defaultArcade,validateArcade,packIds,type ArcadeConfig} from "../_shared/v42/config.ts";
+import {dropPlinko} from "../_shared/v42/plinko.ts";
 import {machines,gameIds,validateConfig,type GameConfig,type MachineId} from "../_shared/v4/config.ts";
 import {spinV4,blankPositions} from "../_shared/v4/engine.ts";
 const url=Deno.env.get("SUPABASE_URL")!,key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -23,6 +25,10 @@ async function config(id:MachineId):Promise<GameConfig>{
  if(!a)return machines[id];
  const c=await row("prism_configs","machine=eq."+enc(id)+"&version=eq."+enc(a.version)+"&select=config");
  return validateConfig(c.config);
+}
+async function arcadeConfig():Promise<ArcadeConfig>{
+ const a=await row("prism_active","machine=eq.arcade-v42&select=version");if(!a)return defaultArcade;
+ const c=await row("prism_configs","machine=eq.arcade-v42&version=eq."+enc(a.version)+"&select=config");return validateArcade(c.config);
 }
 function payloadOf(token:string){try{return JSON.parse(atob(token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));}catch{return {};}}
 async function identify(req:Request){
@@ -64,6 +70,26 @@ Deno.serve(async(req)=>{
   const {action,payload:p={}}=JSON.parse(raw);
   if(action==="account")return json(await account(a));
   if(action==="configs")return json(await Promise.all(gameIds.map(config)));
+  if(action==="arcadeConfig")return json(await arcadeConfig());
+  if(action==="publishArcade"){
+   admin(a,"config");const c=validateArcade(p.config),published={...c,version:new Date().toISOString().replace(/[:.]/g,"-")+"-"+crypto.randomUUID().slice(0,8)};
+   await rpc("prism_publish",{p_actor:uid,p_machine:"arcade-v42",p_version:published.version,p_config:published});return json(published);
+  }
+  if(action==="arcadeVersions"){admin(a,"config");return json(await rest("prism_configs?machine=eq.arcade-v42&select=version,config&order=published_at.desc&limit=100"));}
+  if(action==="syncPacks"){
+   if(!Array.isArray(p.owned)||p.owned.some((x:unknown)=>!packIds.includes(x as never))||p.equipped!==null&&!p.owned.includes(p.equipped)||!Number.isSafeInteger(p.updatedAt)||p.updatedAt<0)fail("Packs invalides");
+   return json(await rpc("prism_merge_packs",{p_player:uid,p_owned:[...new Set(p.owned)],p_equipped:p.equipped,p_updated:Math.min(p.updatedAt,Date.now())}));
+  }
+  if(action==="plinkoSpin"){
+   if(!uuid(p.id)||!amount(p.stake))fail("Identifiant ou mise invalide");
+   const q=await row("prism_spins","player=eq."+uid+"&id=eq."+p.id+"&select=reply,machine");
+   if(q){if(q.machine!=="plinko"||!q.reply)fail("Tour déjà enregistré",409);return json({...q.reply,account:await account(a)});}
+   const aconf=await arcadeConfig();if(p.version!==undefined&&p.version!==aconf.version)fail("Configuration modifiée. Rechargez Plinko.",409);const c=aconf.plinko,stake=BigInt(p.stake),w=await row("prism_wallets","player=eq."+uid+"&select=balance,revision");
+   if(!aconf.catalog.find(x=>x.id==="plinko")?.available||stake<BigInt(c.bet.min)||stake>BigInt(c.bet.max)||(a.role!=="owner"&&stake>BigInt(w.balance)))fail("Mise ou disponibilité invalide");
+   const r=dropPlinko(c,stake,random),record={...r,id:p.id,at:Date.now(),machine:"plinko",version:aconf.version,config:c,debit:String(stake),credited:r.reward,cascadeCount:0,groups:[],maxMultiplier:String(r.multiplierBps/10000)};
+   const out=await rpc("prism_commit_spin",{p_player:uid,p_id:p.id,p_machine:"plinko",p_version:aconf.version,p_revision:w.revision,p_stake:String(stake),p_debit:String(stake),p_credit:r.reward,p_record:record,p_result:{...r,appearances:{[c.rows+":"+r.slot]:1},positions:[]},p_next_bonus:null});
+   return json({...out,account:await account(a)});
+  }
   if(action==="profile"){
    const name=String(p.nickname??"").trim();if(name.length<1||name.length>24||typeof p.public!=="boolean")fail("Profil invalide");
    const old=await row("prism_profiles","id=eq."+uid);
@@ -84,6 +110,7 @@ Deno.serve(async(req)=>{
    const w=await row("prism_wallets","player=eq."+uid+"&select=balance,revision");
    const b=(await row("prism_bonuses","player=eq."+uid+"&machine=eq."+id+"&select=state"))?.state,free=!!b;
    const c:GameConfig=free?validateConfig(b.config):await config(id),stake=BigInt(free?b.stake:p.stake);
+   if(!free&&!(await arcadeConfig()).catalog.find(x=>x.id===id)?.available)fail("Machine temporairement indisponible");
    if(!free&&(stake<BigInt(c.bet.min)||stake>BigInt(c.bet.max)||(a.role!=="owner"&&stake>BigInt(w.balance))))fail("Mise ou solde compétitif invalide");
    const r=spinV4(c,stake,random,{free,positions:b?.positions,carry:b?.carry});
    let next=null,credit=0n;
@@ -98,7 +125,7 @@ Deno.serve(async(req)=>{
    return json({account:await account(a),bonuses,spins});
   }
   if(action==="ranking"){
-   const id=idOf(p.machine),c=await config(id),d=new Date(),start=p.period==="day"?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())):p.period==="season"?new Date(Date.UTC(d.getUTCFullYear(),Math.floor(d.getUTCMonth()/3)*3,1)):new Date(0);
+   const id=p.machine==="plinko"?"plinko":idOf(p.machine),c=id==="plinko"?await arcadeConfig():await config(id),d=new Date(),start=p.period==="day"?new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())):p.period==="season"?new Date(Date.UTC(d.getUTCFullYear(),Math.floor(d.getUTCMonth()/3)*3,1)):new Date(0);
    if(!["cascade","group","multiplier","achievement","collection"].includes(p.metric)||!["day","season","all"].includes(p.period))fail("Filtre invalide");
    return json(await rpc("prism_ranking",{p_player:uid,p_machine:id,p_version:c.version,p_since:start.toISOString(),p_metric:p.metric,p_friends:!!p.friends}));
   }
