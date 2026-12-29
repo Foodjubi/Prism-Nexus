@@ -5,7 +5,7 @@
 - Sky Flight, Rocket Rise et Chicken Wheel : parcours à étapes, récompenses fixes et probabilités publiques validées, modèles 3D originaux précalculés.
 - Plinko : maintien pour lancer jusqu’à cinq billes simultanées par défaut, une transaction par bille, arrêt au relâchement/au passage en arrière-plan.
 - Scatters physiques : maximum simultané, pas de double comptage ; retour Android hiérarchisé ; historique et statistiques des quatre nouveaux jeux.
-- API autoritative et éditeurs étendus, configuration versionnée, validation et CORS explicite. Les fonctionnalités serveur nouvelles nécessitent un déploiement V4.3 autorisé et validé.
+- API autoritative et éditeurs étendus, configuration versionnée, validation et CORS explicite. API V4.3 déployée sur Supabase après autorisation, version Edge 2 active, catalogue 4.3.0-1 publié ; parcours de connexion et compétition réels à vérifier.
 - Sauvegardes V4.2 compatibles ; quatre simulations de 100 000 tours, crédits exclusivement fictifs.
 
 ## 0.4.2 — 29 décembre 2026
