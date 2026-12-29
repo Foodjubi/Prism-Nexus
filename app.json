@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Prism Nexus",
+    "slug": "prism-nexus",
+    "version": "0.4.0",
+    "scheme": "prismnexus",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "android": {
+      "package": "fr.foodjubi.prismnexus",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#f4f3f1"
+      },
+      "versionCode": 4
+    },
+    "ios": {
+      "bundleIdentifier": "fr.foodjubi.prismnexus",
+      "supportsTablet": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Assets originaux V3
+Rendus Blender par scripts/render-v3.py : huit cristaux, Scatter, lancement argenté, marbre et scène de démarrage. Images 3D précalculées transparentes pour les symboles. Icône dérivée du Scatter original.
+assets/v3/audio/ : 20 compositions instrumentales courtes originales Sound (jazz, électronique douce, orchestre), 7 effets sonores originaux. Les prises ont été segmentées aux frontières prévues, compressées MP3 et munies de fondus. Le catalogue tracks.json donne les titres, genres et durées. Les fichiers MP3 sont tous distincts et autonomes. Le code de préparation audio reçoit un JSON décrivant des sources WAV autorisées ; les ressources MP3 de production sont déjà incluses. Aucun enregistrement musical commercial.

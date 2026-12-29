@@ -1,1 +1,49 @@
-# Prism-Nexus
+# Prism Nexus — V0.4.0
+**Foodjubi · Jeux arcade originaux · Crédits exclusivement fictifs.**
+
+Application React Native/Expo Android ARM64, également exportable en Web/PWA.
+Deux machines en accès direct depuis le catalogue : **Crystal Rush** (7×7, groupes orthogonaux, multiplicateurs de positions) et **Abyssal Surge** (6×5, huit symboles dispersés, vagues). Roue quotidienne, cosmétiques et thème Océan, historique, collection, statistiques, profil invité, réglages audio et sauvegardes hors ligne. Aucun dépôt, retrait, achat intégré ni publicité.
+
+## Installer
+Sur Android, ouvrir l'APK puis autoriser l'installation depuis cette source si demandé. Même identifiant et certificat de développement que la V3 native ; sauvegarder la progression avant installation. L'ancienne édition WebView V2/Migration possède un identifiant différent. Utiliser son export et l'import V4 si nécessaire. L'APK est ARM64, Android 7+, ciblant API 36. Ne pas désinstaller l'ancienne application avant export.
+
+## Développer
+Node.js 22.18+ (ou 24), npm, JDK 17, Android SDK 36, Build Tools 36.0.0, NDK 27.1.12297006.
+```bash
+npm ci
+npm run typecheck
+npm test
+npm run build:web
+npm run serve:web
+npm run simulate:v4 -- 100000 20261229
+# Avec Chromium installé, ou Chromium fourni pour Linux :
+SERVER_CHROMIUM=1 npm run test:e2e
+npm run build:apk
+```
+Android : `android/app/build/outputs/apk/release/app-release.apk`.
+La configuration locale Android signe avec une clé debug ; générer `android/app/debug.keystore` si absente (voir ci-dessous). Une clé différente ne permet pas de mettre à jour l'APK livré par-dessus une installation existante. Ne jamais ajouter une clé privée au dépôt.
+```bash
+keytool -genkeypair -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+```
+Windows : `cd android` puis `gradlew.bat assembleRelease -PreactNativeArchitectures=arm64-v8a`. Configurer ANDROID_HOME ou android/local.properties. iOS nécessite macOS/Xcode ; non compilé ici.
+
+## Architecture
+- `src/v4/config.ts` : poids entiers, tables et validation des configurations.
+- `src/v4/engine.ts` et `src/engine/gravity.ts` : moteur indépendant de l'interface, mouvements réels et calcul entier BigInt.
+- `src/v4/state.ts`, `src/database` : transactions, bonus récupérables, migration et journal.
+- `src/v4/Board.tsx`, `Machine.tsx`, `Screens.tsx` : présentation, navigation, thème et roue.
+- `backend` : SQL Supabase, Edge Function, admin web, scripts de sauvegarde.
+- `src/v3`, anciens modules : compatibilité de sauvegarde et tests de régression.
+- `assets/v4` : symboles et animaux 3D précalculés, fond Océan, roue et effets originaux. Les 20 miniatures musicales originales V3 restent disponibles.
+
+## Connectivité
+Le choix Supabase est validé. Aucun serveur n'a été déployé ; l'APK reste jouable intégralement hors ligne. Le client et les sources serveur préparent comptes Google/e-mail, statistiques compétitives serveur, amis, publication versionnée et administration. Configurer un projet réel avec [backend/README.md](backend/README.md). Les opérations connectées restent à tester sur ce projet ; aucune partie locale ne devient compétitive. L'économie locale est conservée à part. Les sauvegardes par appareil sont distinctes et restaurables manuellement, sans fusion automatique des montants.
+
+## Documentation
+- [Mécaniques V4](docs/MECANIQUES_V4.md)
+- [Rapport de vérification](docs/VERIFICATION_V4.md)
+- [Données de simulation](docs/simulation-v4-production.jsonl)
+- [Etat de version](docs/ETAT_VERSION.md)
+- [Changelog](CHANGELOG.md)
+
+Ne pas assimiler les estimations de simulation à une garantie de retour. Aucun résultat n'a été personnalisé. Pas de test physique ni de mesure FPS Android dans cet environnement.

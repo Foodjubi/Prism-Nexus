@@ -1,0 +1,3 @@
+project_id = "prism-nexus"
+[functions.prism-api]
+verify_jwt = false

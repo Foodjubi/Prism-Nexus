@@ -1,0 +1,142 @@
+[
+  {
+    "i": 0,
+    "title": "Velvet Steps",
+    "genre": "Jazz",
+    "seconds": 21.9,
+    "path": "assets/v3/audio/track-00.mp3"
+  },
+  {
+    "i": 1,
+    "title": "Silver Hour",
+    "genre": "Jazz",
+    "seconds": 21.0,
+    "path": "assets/v3/audio/track-01.mp3"
+  },
+  {
+    "i": 2,
+    "title": "Pearl Room",
+    "genre": "Jazz",
+    "seconds": 17.5,
+    "path": "assets/v3/audio/track-02.mp3"
+  },
+  {
+    "i": 3,
+    "title": "Chrome Afterglow",
+    "genre": "Jazz",
+    "seconds": 22.1,
+    "path": "assets/v3/audio/track-03.mp3"
+  },
+  {
+    "i": 4,
+    "title": "Marble Lounge",
+    "genre": "Jazz",
+    "seconds": 24.1,
+    "path": "assets/v3/audio/track-04.mp3"
+  },
+  {
+    "i": 5,
+    "title": "Opal Café",
+    "genre": "Jazz",
+    "seconds": 22.7,
+    "path": "assets/v3/audio/track-05.mp3"
+  },
+  {
+    "i": 6,
+    "title": "Midnight Atlas",
+    "genre": "Jazz",
+    "seconds": 22.7,
+    "path": "assets/v3/audio/track-06.mp3"
+  },
+  {
+    "i": 7,
+    "title": "Glass Current",
+    "genre": "Électronique",
+    "seconds": 18.7,
+    "path": "assets/v3/audio/track-07.mp3"
+  },
+  {
+    "i": 8,
+    "title": "Luminous Grid",
+    "genre": "Électronique",
+    "seconds": 19.2,
+    "path": "assets/v3/audio/track-08.mp3"
+  },
+  {
+    "i": 9,
+    "title": "Quartz Drift",
+    "genre": "Électronique",
+    "seconds": 16.0,
+    "path": "assets/v3/audio/track-09.mp3"
+  },
+  {
+    "i": 10,
+    "title": "Polished Air",
+    "genre": "Électronique",
+    "seconds": 17.2,
+    "path": "assets/v3/audio/track-10.mp3"
+  },
+  {
+    "i": 11,
+    "title": "Iris Circuit",
+    "genre": "Électronique",
+    "seconds": 20.7,
+    "path": "assets/v3/audio/track-11.mp3"
+  },
+  {
+    "i": 12,
+    "title": "Polar Bloom",
+    "genre": "Électronique",
+    "seconds": 17.2,
+    "path": "assets/v3/audio/track-12.mp3"
+  },
+  {
+    "i": 13,
+    "title": "Ivory Hall",
+    "genre": "Orchestral",
+    "seconds": 18.1,
+    "path": "assets/v3/audio/track-13.mp3"
+  },
+  {
+    "i": 14,
+    "title": "Stone and Silk",
+    "genre": "Orchestral",
+    "seconds": 21.6,
+    "path": "assets/v3/audio/track-14.mp3"
+  },
+  {
+    "i": 15,
+    "title": "Crystal Etude",
+    "genre": "Orchestral",
+    "seconds": 16.5,
+    "path": "assets/v3/audio/track-15.mp3"
+  },
+  {
+    "i": 16,
+    "title": "North Light",
+    "genre": "Orchestral",
+    "seconds": 16.2,
+    "path": "assets/v3/audio/track-16.mp3"
+  },
+  {
+    "i": 17,
+    "title": "Reflections",
+    "genre": "Orchestral",
+    "seconds": 20.9,
+    "path": "assets/v3/audio/track-17.mp3"
+  },
+  {
+    "i": 18,
+    "title": "Quiet Crown",
+    "genre": "Orchestral",
+    "seconds": 18.0,
+    "path": "assets/v3/audio/track-18.mp3"
+  },
+  {
+    "i": 19,
+    "title": "Soft Horizon",
+    "genre": "Électronique",
+    "seconds": 20.1,
+    "path": "assets/v3/audio/track-19.mp3"
+  }
+]

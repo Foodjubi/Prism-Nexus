@@ -1,0 +1,10 @@
+{
+  "environment": "Chromium headless, viewport 390×844, ordinateur virtuel (pas un téléphone physique)",
+  "durationMs": 3000,
+  "samples": 164,
+  "meanIntervalMs": 20.934146341463414,
+  "medianIntervalMs": 16.699999999999818,
+  "p95IntervalMs": 33.40000000000009,
+  "effectiveFps": 47.76884539205406,
+  "intervalsOver33ms": 10
+}

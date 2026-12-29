@@ -1,0 +1,38 @@
+# Changelog
+## 0.4.0 — 29 décembre 2026
+- Deux machines : Crystal Rush et Abyssal Surge, avec gravité commune, multiplicateurs de positions ou vagues.
+- Rééquilibrage validé ; monnaie exacte, bonus atomiques, conservation des sauvegardes V3.
+- Roue 24 h, thème Océan, boutique, collection, statistiques, historique de 50 tours par jeu.
+- Backend Supabase et administration versionnée en source, non déployés et à valider en réel.
+- 51 tests réussis, E2E Web, 200 000 tours payants simulés, APK ARM64 signé.
+
+## 0.3.0 — 29 décembre 2026
+- Refonte mono-machine : marbre, métal, huit cristaux 3D précalculés et Scatter, 49 cases, quatre onglets.
+- Groupes orthogonaux de cinq, gravité à identités stables, progression ×1 puis doublement exact par groupe.
+- Bonus Scatters 3/4/5/6/7+ : 10/15/20/25/30 tours gratuits, sauvegarde et retrigger.
+- Historique et statistiques détaillées, collection, mise personnalisable, mode réduit, export/import.
+- Vingt miniatures musicales originales, sept effets, gestion du cycle de vie audio.
+- Compatibilité des sauvegardes V2, src legacy conservé pour la régression.
+- 36 tests, scénario E2E Web et deux simulations de 20 000 tours, APK Android ARM64 natif et APK migration WebView signés.
+- Pas de test physique ni mesure 120 FPS sur Samsung.
+
+
+## 0.2.0 — 29 décembre 2026
+- Carte de portails interactive ; Nebula Forge déblocable au niveau 3, avec grille 5×5, gravité et addition des multiplicateurs.
+- 14 cosmétiques virtuels et emplacements d’équipement ; objectifs de découverte et événement mensuel.
+- Mini-jeu Crystal Reactor : quatre nœuds à orienter, récompense atomique sans mise.
+- Effets de fragments, nouvelles pistes originales, éditeur visuel enrichi.
+- 27 tests automatisés réussis et deux scénarios Web de bout en bout.
+- APK Android de test hors ligne (WebView), signature vérifiée ; pas de test sur téléphone réel.
+
+## 0.1.0 — 29 décembre 2026
+- Projets Expo Android/iOS/Web, TypeScript strict, Expo Router.
+- Moteur générique: génération pondérée, groupes BFS, jokers exclusifs, cascades, stratégies multiplicateurs et gains exacts.
+- Crystal Rush 7×7, dix joyaux et deux symboles spéciaux, quatre profils configurables.
+- Jetons au centième, journal transactionnel, profil local, tours gratuits et Crystal Reactor.
+- Roue 16 secteurs, cooldown, attribution atomique.
+- Catalogue, boutique virtuelle, cosmétiques de profil, progression et statistiques filtrables.
+- Éditeur de développement JSON/paramètres principaux, génération nouvelle machine, simulateur CLI.
+- FR/EN, réglages d'accessibilité et audio, textures et sons originaux, PWA.
+- Tests de moteur, journal et propriétés ; test Web automatisé.
+- Validation native binaire, équilibrage théorique et finitions artistiques avancées à poursuivre.

@@ -1,0 +1,32 @@
+{
+  "machine": "prism-nexus-v3",
+  "profile": "standard",
+  "count": 20000,
+  "completed": 20000,
+  "aborted": 0,
+  "seed": 42,
+  "returnEstimate": 77.5602,
+  "winFrequency": 0.18955,
+  "netWinFrequency": 0.18955,
+  "averageGain": "7756",
+  "averageLoss": "8104",
+  "volatility": 2.582220186322334,
+  "averageCascades": 0.24685,
+  "bonusFrequency": 0.02275,
+  "freeSpins": 6410,
+  "groups": 5222,
+  "multiplierFrames": 674,
+  "multiplierFrameFrequency": 0.13652015393963945,
+  "maxObserved": "604800",
+  "histogram": {
+    "0": 16209,
+    "0–1×": 0,
+    "1–5×": 2992,
+    "5–20×": 735,
+    "20×+": 64
+  },
+  "reactorPoints": 28423,
+  "grossUnits": "155120400",
+  "stakeUnits": "200000000",
+  "notes": "Estimation Monte Carlo, tours payants agrégés avec leurs tours gratuits. Réacteur et roue exclus. Volatilité = écart-type du rendement brut par mise."
+}
