@@ -1,6 +1,6 @@
 {
   "name": "prism-nexus",
-  "version": "0.4.3",
+  "version": "0.5.0-alpha.1",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -22,7 +22,9 @@
     "test:e2e:v42": "node scripts/e2e-v42.mjs",
     "simulate:plinko": "node --experimental-transform-types scripts/simulate-plinko.ts",
     "simulate:v43": "node --experimental-transform-types scripts/simulate-v43.ts",
-    "test:e2e:v43": "node scripts/e2e-v43.mjs"
+    "test:e2e:v43": "node scripts/e2e-v43.mjs",
+    "test:e2e:v5": "node scripts/e2e-v5.mjs",
+    "simulate:v5": "node --experimental-transform-types scripts/simulate-v5-engine.ts"
   },
   "dependencies": {
     "expo": "~54.0.0",

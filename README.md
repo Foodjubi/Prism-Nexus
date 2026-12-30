@@ -56,3 +56,9 @@ Le choix Supabase est validé. Le projet Supabase existant a été vérifié act
 - [Changelog](CHANGELOG.md)
 
 Ne pas assimiler les estimations de simulation à une garantie de retour. Aucun résultat n'a été personnalisé. Pas de test physique ni de mesure FPS Android dans cet environnement.
+
+## Développement V5 (branche `feature/v0.5.0`)
+
+`0.5.0-alpha.1` est un incrément local testable, pas la version finale ni une migration de production. Il conserve le backend V4.3 et les anciennes sauvegardes, avec nouveaux moteurs locaux et reçus versionnés. Exporter sa progression avant l'installation d'une version intermédiaire : revenir à un APK précédent n'est pas garanti après écriture de nouveaux records. Lire [audit et décisions](docs/v5/AUDIT_ET_DECISIONS.md) et [mécaniques](docs/v5/MECANIQUES_ALPHA.md). Les configurations et probabilités restent exclusivement fictives.
+
+Commandes : `npm run typecheck`, `npm test`, `npm run build:web`, `npm run test:e2e:v5`, `npm run simulate:v5 -- 100000 20270101`. Tests Android sur téléphone réel et backend V5 restent nécessaires avant une sortie finale.

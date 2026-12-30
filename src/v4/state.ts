@@ -9,7 +9,7 @@ import {blankPositions,spinV4,type SpinResult} from "./engine.ts";
 export interface Record4 {
  id:string;at:number;machine:MachineId;version:string;stake:string;debit:string;reward:string;credited:string;
  free:boolean;award:number;scatters:number;cascadeCount:number;groups:{symbol:string;size:number;multiplier:string;reward:string}[];
- maxMultiplier:string;wave:number[];carry:string;multiplier:string;balance:string;finalGrid:Grid;positions:string[][];
+ maxMultiplier:string;wave:number[];carry:string;multiplier:string;balance:string;finalGrid:Grid;positions:string[][];physical?:{scatterTriggers:string[];collectedIds:string[]};
 }
 export interface Bonus4 {id:string;remaining:number;stake:string;pending:string;positions:string[][];carry:string;config:GameConfig;played:number;}
 export interface Stat4 {

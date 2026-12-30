@@ -28,6 +28,7 @@ export interface Settings {
   quality?: "high" | "standard";
   muted?: boolean;
   shopLayout?: "carousel" | "list";
+  plinkoRows?: 12 | 16;
 }
 export interface Transaction {
   id: string;
@@ -483,6 +484,7 @@ export function assertProfile(p: Profile): Profile {
       BigInt(p.balance) >= 0n &&
       ["pilot", "orb", "nova"].includes(p.avatar),
   );
+  invariant(p.settings.plinkoRows===undefined||p.settings.plinkoRows===12||p.settings.plinkoRows===16);
   invariant(p.settings.shopLayout===undefined||p.settings.shopLayout==="carousel"||p.settings.shopLayout==="list");
   invariant(
     Array.isArray(p.inventory) &&

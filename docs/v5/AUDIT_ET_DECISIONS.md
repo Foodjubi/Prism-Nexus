@@ -61,7 +61,7 @@ Paliers taille / coefficient (dernier seuil inférieur ou égal à la taille) : 
 | Nacre / Baleine | 9,9 % | 3200 | 576 |
 | Scatter | 1 % | 0 | 0 |
 
-Paliers Ocean : **8→2, 9→3, 10→4, 11→6, 12→10, 15→24, 20→60, 25→200**. Ces tables génèrent toutes les tailles de groupe possibles sans énumérer 45 lignes identiques. Aucun des ajustements proposés n'est approuvé ; objectifs de comparaison approximatifs avec le retour observé V4.3, pas une garantie théorique. Les tables doivent être publiques et versionnées. Elles ne s'appliquent ni aux records existants ni aux bonus déjà engagés.
+Paliers Ocean : **8→2, 9→3, 10→4, 11→6, 12→10, 15→24, 20→60, 25→200**. Ces tables génèrent toutes les tailles de groupe possibles sans énumérer 45 lignes identiques. Les barèmes recalibrés après explosion (Crystal/Fusion) et Ocean ont été validés provisoirement le 30/12/2026 ; objectifs de comparaison approximatifs avec le retour observé V4.3, pas une garantie théorique. Les tables doivent être publiques et versionnées. Elles ne s'appliquent ni aux records existants ni aux bonus déjà engagés.
 
 ### 3.2 Crystal et Fusion — mécanique et probabilités d’orbes provisoires validées
 
@@ -69,28 +69,28 @@ Paliers Ocean : **8→2, 9→3, 10→4, 11→6, 12→10, 15→24, 20→60, 25→
 - Paiement **après** incrément : choix V5 validé par Julien le 30/12/2026, le groupe bénéficie du nouveau palier. Le barème doit être recalibré et validé après simulations. Variante avant (V4.3) conservée pour anciens bonus/records. Le retour monte de plus de cinq fois la mise si le barème reste inchangé dans la simulation brute.
 - Fusion : un facteur sélectionné par phase parmi ×1 neutre (60 %), ×1,5 (20 %), ×2 (10 %), ×4 (10 %). Les 3 phases sont indépendantes ; somme des actifs, ×1 uniquement si tous neutres. La grille 3×3 montre le résultat du tirage et ne crée pas neuf tirages indépendants. Quatrième phase : facteur global × multiplicateur de cases × gain de base ; BigInt + unités fixes. Répéter les trois phases pour chaque spin gratuit. Les tables Fusion distinctes sont indispensables pour comparer avec V4.3, puisque la base contient maintenant les multiplicateurs de case et des bonus.
 
-### 3.3 Ocean — mécanique validée, barème à approuver
+### 3.3 Ocean — mécanique et barème provisoire validés
 
 - Proposition : une vague garantie par séquence de chute contenant au moins un *nouveau* Scatter visible. Une vague ne remplace jamais Scatter ou boule ; elle dépose 1/2/3 boules avec poids 60/30/10 %. Le prototype modélise le dépôt en remplaçant des gemmes ordinaires, collecte physique puis gravité ; si ce choix change, refaire les simulations. Les boules ne paient rien seules et aucun gain n'est multiplié rétroactivement.
 - Poids de V4.3 par boule : ×2 70 %, ×5 20 %, ×10 7 %, ×25 2 %, ×50 0,8 %, ×100 0,15 %, ×250 0,04 %, ×500 0,009 %, ×1000 0,001 %. Seuil bonus normal 4+→15 ; bonus 3+→5 supplémentaires.
 
-### 3.4 Sky Flight / Rocket Rise — proposition initiale non retenue, nouvelle décision requise
+### 3.4 Sky Flight / Rocket Rise — proposition initiale (plafond ×50 rejeté)
 
 - Proposition de loi commune visible avant lancement : probabilité d'atteindre un multiplicateur m entre 1 et 50 = floor(850000/m)/1 000 000. Ainsi 15 % de fin immédiate ; à ×2, 42,5 % d'atteinte ; à ×5, 17 % ; à ×10, 8,5 % ; à ×50, 1,7 %. Maximum technique ×50, règlement automatique à ce seuil s'il est atteint. À fin de manche avant encaissement, 0. À encaissement valide : mise × facteur courant exact. Aucune valeur réelle. Pas de stratégie optimale annoncée.
 - Courbe proposée : chaque centième de multiplicateur est atteint à un instant calculé par une progression monotone. Pour un choix simple public, 1 + temps (secondes) × 0,5, durée maximale 98 s. Flight et Rocket peuvent partager cette évolution de facteur tout en ayant des décors originaux différents ; animations ne déterminent pas les calculs. Validation du rythme nécessaire. En ligne, serveur autoritaire et règlement selon l'heure de réception ; hors ligne, horloge monotone pour la session plus état durable, contraintes explicites en cas de redémarrage ou rollback. Pas de replay du score en ligne de parties hors ligne. Cette loi a été testée dans un prototype statistique, non dans un moteur de timing réel.
 
-### 3.5 Crazy Chicken — le joueur demande de l’habileté réelle, proposition statistique non retenue
+### 3.5 Crazy Chicken — proposition initiale statistique rejetée au profit de l’adresse réelle
 
 - Ancienne proposition non retenue : 10 segments à 78 % de réussite chacun, tirages indépendants fixés au départ et enregistrés, bouton Continuer pour chaque segment. Contrôles tactiles visuels, pas d'influence secrète du geste. Réussite complète ×10, échec 0. Probabilité exacte 8,3357758 %, retour fictif mathématique 83,3577583 %. Aucune sortie anticipée ni débit de plus par étape. Si un mécanisme d'adresse est souhaité, le modèle et la simulation devront changer.
 
-### 3.6 Plinko — option 12 et table à valider
+### 3.6 Plinko — option 12 et table validées
 
 - 16 rangées par défaut, option 12 ; Bernoulli 50/50 à chaque obstacle, résultat visible impliquant le même chemin. Probabilités exactes par case `C(n,k)/2^n` où k est le nombre de déviations à droite. Table 16 existante inchangée : `[50,15,7,3,1.7,1.2,.8,.55,.4,.55,.8,1.2,1.7,3,7,15,50]`, retour exact 80,62133789 %. Table 12 proposée : `[25,8,3,1.6,.9,.45,.3,.45,.9,1.6,3,8,25]`, retour exact 78,68652344 %. La proposition brute `[30,10,5,2,1.2,.6,.4,.6,1.2,2,5,10,30]` donne 106,15234375 % et n'est pas retenue comme défaut recommandé.
 - Intervalle 300 ms, maximum de 50 selon mesure réelle, réduction à 20 ou moins ; indépendance des billes et transaction durable par bille. Conserver le mode une bille au tap simple.
 
 ### 3.7 Jetons, boutique, roue, durées
 
-Julien valide le maintien des mises, recharge gratuite de secours et entraînement hors ligne. Les prix et durées restent à confirmer.
+Julien valide le maintien des mises, recharge gratuite de secours et entraînement hors ligne. Les prix et durées provisoires ont été confirmés dans la deuxième réponse.
 
 - Solde initial 10 000 Jetons Prism, paliers 10/25/50/100/250/500/1000, limites 10–1000 (centièmes exacts), pas de remise à zéro des soldes actuels. Proposition : entraînement gratuit illimité séparé de l'économie et des classements ; recharge de secours 1000 jetons toutes les 24 h au plus, uniquement solde inférieur à 10. Les publicités restent désactivées ; aucune intégration avant validation de fournisseur et contrôles de confidentialité/âge. Pas de nouvelle dépense.
 - Roue et cosmétiques existants : préserver les prix et les probabilités déjà approuvés ; aucun cosmétique n'influe sur les résultats. Packs actuels : 18 000 pour Volcanique et Enneigé, 25 000 pour Océan. Nouveaux packs après stabilisation ; proposer prix détaillés avant ajout.
@@ -132,3 +132,17 @@ Le nom **Prism_Nexus_v0.5.0.apk** est réservé à la version réellement termin
 
 - Validé : multiplicateur Crystal après explosion ; Ocean vague garantie et boules physiques remplaçant seulement les gemmes ordinaires ; Fusion ×1 neutre et 3 facteurs indépendants, 3×3, bonus physiques, probabilités provisoires ; économie préservée avec secours gratuit et entraînement.
 - À préciser : loi/limites du vol continu (choix initial refusé), Chicken avec habileté réelle (probabilités indépendantes initiales refusées), barèmes de gains recalibrés, option Plinko 12 et durées. N’activer aucune configuration de production à ce stade.
+
+## Décisions complémentaires validées le 30/12/2026
+
+- Flight et Rocket : aucun plafond de gain configuré, P(atteindre ×m) ≈ 0,85/m. Le moteur utilise un tirage uniforme 64 bits non nul, facteur maximal représentable de 15 679 732 462 653 118 873,60 (borne technique publique, pas une limite de gain administrateur). Doublement continu par interpolation exacte sur périodes de 12 secondes, choix technique de l’implémentation intermédiaire, à affiner sur appareil.
+- Crazy Chicken : dix segments, véritables obstacles et fenêtre de timing visible et progressivement plus étroite ; pas de hasard caché, échec = fin sans gain, réussite ×10. Mode entraînement indépendant. Les impressions de difficulté nécessitent des tests humains, et aucun retour théorique fixe n’existe.
+- Barèmes Crystal après explosion, Fusion après explosion et Ocean recalibrés : adoptés provisoirement, fréquences inchangées.
+- Plinko : 16 par défaut, option 12, table et cadence 300 ms validées.
+- Prix existants, durées proposées validés provisoirement ; nouveau panier de packs non publié.
+
+### Vérification indépendante du moteur réel
+
+`docs/v5/engine-simulation-seed20270101.jsonl` : deuxième série (100 000 tours payants chacun, moteur réel et autres graines, bonus inclus) donne Crystal 61,56 %, Fusion 92,07 %, Ocean 78,01 %. Aucun abandon. Écarts sensibles avec la simulation de proposition, notamment Crystal/Fusion à longue traîne. Une estimation de 100 000 tours ne suffit pas à certifier le retour ; poursuivre les mesures avant une publication finale. Aucune modification secrète des barèmes en fonction des résultats.
+
+`docs/v5/journey-simulation-seed20270101.jsonl` : 100 000 tirages du moteur réel par vol ; Sky Flight 42,466 % et Rocket Rise 42,822 % atteignent ×2 (42,5 % théorique). Chicken : 100 000 parcours synthétiques par profil de test (timing idéal, jitter ±150 ms, ±350 ms), non représentatifs de joueurs ; ni taux de rentabilité ni optimisation des dépenses.

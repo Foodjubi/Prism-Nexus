@@ -53,3 +53,15 @@
 - FR/EN, réglages d'accessibilité et audio, textures et sons originaux, PWA.
 - Tests de moteur, journal et propriétés ; test Web automatisé.
 - Validation native binaire, équilibrage théorique et finitions artistiques avancées à poursuivre.
+
+## 0.5.0-alpha.1 — 30 décembre 2026 (branche de développement)
+
+- Reprise de V4.3, APK de référence recompilé identique et signature vérifiée.
+- Sept jeux gardent leurs IDs ; Ocean Rush, Crystal Fusion et Crazy Chicken renommés ; Arcade et onglet Boutique.
+- Transition de thème, contraste, matériaux plus légers, recherche et filtres de boutique.
+- Moteur physique commun : Scatters uniques et supprimés au premier seuil, bonus prolongeables, multiplicateurs de position après explosion, vagues Ocean avec boules réelles et historique de collectes.
+- Crystal Fusion : trois phases neutres/additives, moteur de cascades complet, bonus persistants et statistiques indépendantes.
+- Plinko : option 12/16, lancement à 300 ms, adaptation technique, séries et reçus individuels.
+- Vols locaux : moteur à multiplicateur continu 64 bits et encaissement atomique ; Crazy Chicken : dix étapes dirigées par le timing réel.
+- Recharge fictive gratuite et entraînement, historique V5 avec archives V4.3.
+- Version intermédiaire : pas de déploiement Supabase V5, pas de certification 120 FPS ni de rendu 3D AAA final. Les règles compétitives V4.3 restent explicitement séparées. Voir `docs/v5/`.
