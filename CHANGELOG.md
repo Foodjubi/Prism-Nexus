@@ -1,4 +1,15 @@
 # Changelog
+## 0.5.1 Offline — 30 décembre 2026
+- Retrait des comptes distants, amis, classements mondiaux, synchronisation et administration web du client ; archive Git de la V5 online, données Supabase intactes.
+- Profil et records locaux, administration séparée avec réserve de test ∞, éditeur JSON validé et configuration versionnée.
+- Ocean Rush : nouvelles apparitions de Scatters et boules multiplicatrices séparées, vagues différées ; conservation des valeurs et du cumul.
+- Huit gemmes originales remodelées, pièces Prism thématiques et rendus 3D de véhicules/poulet.
+- Sky Flight et Rocket Rise : caméra, trajectoire, parallaxe, environnements progressifs ; Crazy Chicken : route, étape enregistrée avant animation, possibilité de conserver le mode adresse.
+- Conservation de tous les jeux, bonus, thèmes, musique, boutique, historique, secours gratuit et sauvegardes JSON ; tests de non-régression et hors ligne.
+
+## 0.5.0 — alpha
+- Moteur physique de cascades, Ocean Rush et Crystal Fusion ; modes de vol continus, Chicken à timing, Plinko 12/16, entraînement et thématisation.
+- Archive de la version connectée avant migration.
 ## 0.4.3 — 30 décembre 2026
 - Thèmes globaux : palettes, textures de matériaux, composants, navigation et aperçu temporaire ; boutique complète en carrousel/liste, préférence locale.
 - Prism Fusion : trois facteurs indépendants additionnés, puis base Crystal Rush sans multiplicateurs de cases ; multiplication finale exacte au centième.

@@ -12,3 +12,6 @@ ios/
 *.jks
 *.keystore
 .env
+
+# Local visual test evidence (deliver separately)
+screenshots*/

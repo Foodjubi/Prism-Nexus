@@ -13,7 +13,7 @@ import {Victory,type VictoryInfo} from "./Victory";
 import {arcadeFor,purchasePack,setPack} from "./state";
 import type {PackId} from "./config";
 import type {Profile} from "../core/profile";
-import {formatMoney} from "../core/money";
+import {displayMoney as formatMoney} from "../core/money";
 import {usePlayer} from "../stores/player";
 import {uniqueId} from "../services/random";
 import {useTheme} from "../v43/theme";

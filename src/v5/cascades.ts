@@ -8,7 +8,7 @@ export type PhysicalGrid = PhysicalSymbol[][];
 export type PhysicalMove = {object:PhysicalSymbol;from:Cell;to:Cell;fresh:boolean};
 export type WaveDrop = {displaced:PhysicalSymbol;object:PhysicalSymbol;at:Cell};
 export type PhysicalGroup = {symbol:string;cells:Cell[];ids:string[];size:number;base:string;positionMultiplier:string;fusionBps:string;reward:string};
-export type CascadeFrame = {before:PhysicalGrid;board:PhysicalGrid;after:PhysicalGrid;wave:WaveDrop[];scatterIds:string[];triggerIds:string[];award:number;groups:PhysicalGroup[];collected:{object:PhysicalSymbol;at:Cell}[];positionsBefore:string[][];positionsAfter:string[][];removedIds:string[];moves:PhysicalMove[];reward:string};
+export type CascadeFrame = {phase?:'scatter-rest'|'cascade';freshScatterIds?:string[];before:PhysicalGrid;board:PhysicalGrid;after:PhysicalGrid;wave:WaveDrop[];scatterIds:string[];triggerIds:string[];award:number;groups:PhysicalGroup[];collected:{object:PhysicalSymbol;at:Cell}[];positionsBefore:string[][];positionsAfter:string[][];removedIds:string[];moves:PhysicalMove[];reward:string};
 export type PhysicalSpin = {initial:PhysicalGrid;final:PhysicalGrid;frames:CascadeFrame[];groups:PhysicalGroup[];positions:string[][];appearances:Record<string,number>;cascadeCount:number;scatters:number;freeAwarded:number;reward:string;base:string;carry:string;multiplier:string;maxMultiplier:string;waveValues:string[];collectedIds:string[]};
 export type PhysicalSpinOptions = {free?:boolean;positions?:string[][];carry?:string;fusionBps?:string;/* forced inputs for test harness only; never forwarded by public API */fixture?:Grid;guard?:number;trace?:boolean};
 const clone=<T>(g:T[][]):T[][]=>g.map(row=>row.slice());
@@ -37,7 +37,7 @@ export function fallPhysical(g:PhysicalGrid,removed:ReadonlySet<string>,draw:()=
 /** One physical engine for Crystal Rush, Ocean Rush and the fourth phase of Fusion. No IO, animation, wallet or personalisation. */
 export function spinPhysical(c:GameConfig,stake:bigint,rng:RandomProvider,opt:PhysicalSpinOptions={}):PhysicalSpin {
  validateConfig(c);if(stake<=0n)throw Error('Invalid stake');
- const ocean=c.detection==='anywhere',trace=opt.trace!==false,free=opt.free===true;
+ const ocean=c.detection==='anywhere',separated=ocean&&c.version.startsWith('5.1.0-offline-'),trace=opt.trace!==false,free=opt.free===true;
  if(opt.carry!==undefined&&!natural(opt.carry)||opt.fusionBps!==undefined&&!natural(opt.fusionBps))throw Error('Invalid factors');
  const fusion=BigInt(opt.fusionBps??'10000');if(fusion<10000n||ocean&&fusion!==10000n)throw Error('Invalid Fusion factor');
  let carry=free&&ocean?BigInt(opt.carry??'0'):0n;
@@ -51,12 +51,16 @@ export function spinPhysical(c:GameConfig,stake:bigint,rng:RandomProvider,opt:Ph
  if(opt.fixture&&(opt.fixture.length!==c.rows||opt.fixture.some(row=>row.length!==c.cols||row.some(x=>!gems.has(x)))))throw Error('Invalid test grid');
  let grid=opt.fixture?opt.fixture.map(row=>row.map(make)):Array.from({length:c.rows},()=>Array.from({length:c.cols},draw));
  const initial=clone(grid),frames:CascadeFrame[]=[],groups:PhysicalGroup[]=[],collectedIdentities=new Set<string>(),waveValues:string[]=[];
- let freshScatter=grid.flat().some(p=>p.kind==='scatter'),scatters=0,freeAwarded=0,cascades=0,base=0n,reward=0n,added=0n,maximum=1n;
+ let freshScatterIds=grid.flat().filter(p=>p.kind==='scatter').map(p=>p.id),pendingWaves=0,eligibleWave=true,scatters=0,freeAwarded=0,cascades=0,base=0n,reward=0n,added=0n,maximum=1n;
  const thresholds=free?c.bonus.free:c.bonus.paid;
  for(let seq=0;;seq++){
   if(seq>=(opt.guard??10000))throw Error('Technical cascade guard; no partial result');
   const before=trace?clone(grid):grid,wave:WaveDrop[]=[];
-  if(ocean&&freshScatter){
+  const freshScatter=freshScatterIds.length>0;
+  if(separated&&freshScatter)pendingWaves++;
+  const deposit=ocean&&(separated?!freshScatter&&(pendingWaves>0||eligibleWave&&uniformInt(rng,PROBABILITY)<c.wave.chance):freshScatter);
+  if(deposit){
+   if(separated&&pendingWaves>0)pendingWaves--;
    const eligible=cells(grid).filter(x=>x.object.kind==='gem');const count=Math.min(eligible.length,pick(c.wave.counts,rng).value);
    for(let i=0;i<count;i++){const n=uniformInt(rng,eligible.length),{row,col,object:displaced}=eligible.splice(n,1)[0];const value=String(pick(c.wave.values,rng).value);const obj:PhysicalSymbol={id:'p'+serial++,symbol:'multiplier-ball',kind:'ball',value};grid[row][col]=obj;wave.push({at:{row,col},object:obj,displaced});waveValues.push(value);}
   }
@@ -82,10 +86,17 @@ export function spinPhysical(c:GameConfig,stake:bigint,rng:RandomProvider,opt:Ph
   }
   const collected:CollectedBall[]=[];
   if(ocean){for(const {object,row,col} of list){if(object.kind!=='ball')continue;if(collectedIdentities.has(object.id))throw Error('Ball already collected');collectedIdentities.add(object.id);added+=BigInt(object.value!);removed.add(object.id);collected.push({object,at:{row,col}});}}
-  if(!removed.size)break;
+  if(!removed.size){
+   if(separated&&pendingWaves>0){
+    // Visible rest: no objects generated or removed. A later wave owns its own drop sequence.
+    if(trace)frames.push({phase:'scatter-rest',freshScatterIds:[...freshScatterIds],before,board:clone(grid),after:clone(grid),wave:[],scatterIds,triggerIds:[],award:0,groups:[],collected:[],positionsBefore:beforePositions,positionsAfter:clone(positions),removedIds:[],moves:[],reward:'0'});
+    freshScatterIds=[];eligibleWave=false;continue;
+   }
+   break;
+  }
   const board=trace?clone(grid):grid;const plan=fallPhysical(grid,removed,draw);
-  freshScatter=plan.moves.some(m=>m.fresh&&m.object.kind==='scatter');
-  if(trace)frames.push({before,board,after:plan.after,wave,scatterIds,triggerIds,award,groups:hits,collected,positionsBefore:beforePositions,positionsAfter:clone(positions),removedIds:[...removed],moves:plan.moves,reward:String(frameReward)});
+  const appeared=[...freshScatterIds];freshScatterIds=plan.moves.filter(m=>m.fresh&&m.object.kind==='scatter').map(m=>m.object.id);eligibleWave=found.length>0||triggerIds.length>0;
+  if(trace)frames.push({phase:'cascade',freshScatterIds:appeared,before,board,after:plan.after,wave,scatterIds,triggerIds,award,groups:hits,collected,positionsBefore:beforePositions,positionsAfter:clone(positions),removedIds:[...removed],moves:plan.moves,reward:String(frameReward)});
   grid=plan.after;
  }
  if(ocean&&base>0n){const m=carry+added||1n;reward=base*m/20000n;maximum=max(maximum,m);if(free)carry+=added;}

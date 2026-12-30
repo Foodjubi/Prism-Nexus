@@ -1,3 +1,4 @@
+import {configOf} from '../v51/config.ts';
 import {transaction,duplicate,type Profile} from '../core/profile.ts';
 import type {RandomProvider,Grid,GravityMove} from '../engine/types.ts';
 import {migrateV4,playV4,type Record4} from '../v4/state.ts';
@@ -12,6 +13,7 @@ export const moveTile=(m:PhysicalMove,prefix=''):GravityMove=>({id:prefix+m.obje
 export const physicalTiles=(g:PhysicalGrid,prefix='',fall=false):GravityMove[]=>g.flatMap((row,r)=>row.map((o,col)=>({id:prefix+o.id,symbol:symbolCode(o),from:{row:fall?r-g.length:r,col},to:{row:r,col},fresh:fall})));
 export function configForLocal(p:Profile,id:MachineId):GameConfig{
  const ongoing=p.v4?.bonuses[id];if(ongoing)return ongoing.config;
+ if(p.offline)return id==='crystal-rush'?p.offline.crystal:p.offline.ocean;
  const active=p.v4?.configs[id];return active&&isPhysical(active)?active:physicalConfigs[id];
 }
 export function adaptPhysical(x:PhysicalSpin):LocalSpinResult {

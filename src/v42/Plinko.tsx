@@ -5,7 +5,7 @@ import {Animated,Easing,Image,ImageBackground,Modal,Platform,Pressable,ScrollVie
 import {P,Button,Label,Txt,Panel,Icon,styles,compact} from "../v3/ui";
 import {usePlayer} from "../stores/player";
 import {useForeground} from "../v3/foreground";
-import {formatMoney,parseMoney,toInput} from "../core/money";
+import {displayMoney as formatMoney,parseMoney,toInput} from "../core/money";
 import {secureRandom,uniqueId} from "../services/random";
 import {arcadeFor,playPlinko,type PlinkoRecord} from "./state";
 import {distribution,multiplierText,trajectory,plinkoReturn,type PlinkoResult} from "./plinko";

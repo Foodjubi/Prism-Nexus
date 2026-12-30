@@ -11,7 +11,7 @@ export interface Record4 {
  free:boolean;award:number;scatters:number;cascadeCount:number;groups:{symbol:string;size:number;multiplier:string;reward:string}[];
  maxMultiplier:string;wave:number[];carry:string;multiplier:string;balance:string;finalGrid:Grid;positions:string[][];physical?:{scatterTriggers:string[];collectedIds:string[]};
 }
-export interface Bonus4 {id:string;remaining:number;stake:string;pending:string;positions:string[][];carry:string;config:GameConfig;played:number;}
+export interface Bonus4 {id:string;remaining:number;stake:string;pending:string;positions:string[][];carry:string;config:GameConfig;played:number;fusionDistribution?:{bps:number;weight:number}[];}
 export interface Stat4 {
  turns:number;free:number;positive:number;groups:number;cells:number;cascades:number;maxCascade:number;maxGroup:number;
  maxMultiplier:string;bonus:number;scatters:number;staked:string;reward:string;credited:string;
@@ -36,16 +36,17 @@ export const wheelSectors=[
  {id:"w5",label:"25 000",weight:6,reward:"2500000"},{id:"w6",label:"50 000",weight:4,reward:"5000000"},
  {id:"w7",label:"100 000",weight:2,reward:"10000000"},{id:"w8",label:"Aura",weight:1,reward:"0",cosmetic:"aura"},
 ] as const;
-export type WheelSector=typeof wheelSectors[number];
+export type WheelSector=(typeof wheelSectors[number])|import("../v51/config.ts").LocalWheelSector;
+export const wheelFor=(p:Profile):readonly WheelSector[]=>p.offline?.wheel??wheelSectors;
 export const DAY=86400000;
 export function lastWheel(p:Profile){return Math.max(p.daily.at(-1)?.at??0,p.v4?.wheel.at(-1)?.at??0);}
 export function wheelRemaining(p:Profile,now=Date.now()){const last=lastWheel(p);return last?Math.max(0,last+DAY-now):0;}
 export function spinWheel(p:Profile,rng:RandomProvider,id:string,now=Date.now()){
  const n=migrateV4(p),v=n.v4!;if(n.transactions.some(t=>t.id===id)||wheelRemaining(n,now)>0)throw Error("Roue indisponible");
- let r=rng.next()*100,sector:WheelSector=wheelSectors[wheelSectors.length-1];
- for(const s of wheelSectors){r-=s.weight;if(r<0){sector=s;break;}}
+ const sectors=wheelFor(n);let r=rng.next()*100,sector:WheelSector=sectors[sectors.length-1];
+ for(const s of sectors){r-=s.weight;if(r<0){sector=s;break;}}
  let reward=sector.reward as string,cosmetic:string|undefined;
- if("cosmetic" in sector){if(n.inventory.includes(sector.cosmetic))reward="500000";else{n.inventory.push(sector.cosmetic);cosmetic=sector.cosmetic;}}
+ if("cosmetic" in sector&&sector.cosmetic){if(n.inventory.includes(sector.cosmetic))reward="500000";else{n.inventory.push(sector.cosmetic);cosmetic=sector.cosmetic;}}
  transaction(n,"daily",BigInt(reward),now,id,undefined,"v4-wheel");
  const rec:Wheel4={id,at:now,sector:sector.id,reward,cosmetic};v.wheel.push(rec);v.wheel=v.wheel.slice(-50);v.profileRevision++;
  return {profile:n,sector,record:rec};

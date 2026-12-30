@@ -1,3 +1,4 @@
+import {crystalArt} from "../v51/art";
 import type {Profile} from "../core/profile";
 import {arcadeFor} from "./state";
 import type {PackId} from "./config";
@@ -57,4 +58,4 @@ export const visualTheme=(p:Profile,game:string):VisualTheme=>{
  return packTheme(id,pack.content,game);
 };
 export function useVisualTheme(p:Profile,game:string):VisualTheme{const {preview}=useTheme();return preview&&preview!=="standard"?packTheme(preview,arcadeFor(p).config.packs.find(x=>x.id===preview)?.content??[],game):preview==="standard"?themes.standard:visualTheme(p,game);}
-export function symbolAsset(theme:VisualTheme,base:string,oceanAsset?:string){if(theme.id==="ocean"&&(theme.content?.includes("symbols")??true))return art[oceanAsset??base];return theme.assets?.[base]??art[base];}
+export function symbolAsset(theme:VisualTheme,base:string,oceanAsset?:string){if(theme.id==="ocean"&&(theme.content?.includes("symbols")??true)&&oceanAsset)return art[oceanAsset];const t=theme.content&&!theme.content.includes("symbols")?"standard":theme.id;return crystalArt[t][base]??theme.assets?.[base]??art[base];}

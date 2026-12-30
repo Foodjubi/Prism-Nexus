@@ -24,3 +24,7 @@ export function toInput(v: bigint | string): string {
     (a % SCALE ? "." + (a % SCALE).toString().padStart(2, "0") : "")
   );
 }
+
+export const TOKEN_MARK = "\uE000";
+/** UI only; never use in input or persistence. */
+export const displayMoney = (v: bigint | string): string => TOKEN_MARK + formatMoney(v);

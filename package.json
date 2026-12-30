@@ -1,6 +1,6 @@
 {
   "name": "prism-nexus",
-  "version": "0.5.0-alpha.1",
+  "version": "0.5.1",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
@@ -15,7 +15,7 @@
     "create-machine": "node scripts/create-machine.mjs",
     "estimate": "node --experimental-transform-types scripts/estimate.ts",
     "serve:web": "node scripts/serve-web.mjs",
-    "test:e2e": "node scripts/e2e-v4.mjs",
+    "test:e2e": "node scripts/e2e-v51.mjs",
     "format": "prettier --write app src scripts tests",
     "build:apk": "cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a",
     "simulate:v4": "node --experimental-transform-types scripts/simulate-v4.ts",
@@ -24,7 +24,9 @@
     "simulate:v43": "node --experimental-transform-types scripts/simulate-v43.ts",
     "test:e2e:v43": "node scripts/e2e-v43.mjs",
     "test:e2e:v5": "node scripts/e2e-v5.mjs",
-    "simulate:v5": "node --experimental-transform-types scripts/simulate-v5-engine.ts"
+    "simulate:v5": "node --experimental-transform-types scripts/simulate-v5-engine.ts",
+    "test:e2e:v51": "node scripts/e2e-v51.mjs",
+    "simulate:v51": "node --experimental-transform-types scripts/simulate-v51.ts"
   },
   "dependencies": {
     "expo": "~54.0.0",

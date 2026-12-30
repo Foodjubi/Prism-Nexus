@@ -1,7 +1,8 @@
 import * as SQLite from "expo-sqlite";
 import { assertProfile, type Profile } from "../core/profile.ts";
 import type { Storage, Snapshot } from "./contracts.ts";
-const ready = SQLite.openDatabaseAsync("prism-nexus.db").then(async (db) => {
+function createStorage(name:string):Storage{
+const ready = SQLite.openDatabaseAsync(name).then(async (db) => {
   await db.execAsync("PRAGMA journal_mode = WAL;");
   const row = await db.getFirstAsync<{ user_version: number }>(
     "PRAGMA user_version",
@@ -20,7 +21,7 @@ const ready = SQLite.openDatabaseAsync("prism-nexus.db").then(async (db) => {
     });
   return db;
 });
-export const storage: Storage = {
+return {
   async read() {
     const db = await ready;
     const row = await db.getFirstAsync<{ revision: number; payload: string }>(
@@ -54,3 +55,7 @@ export const storage: Storage = {
     return result!;
   },
 };
+
+}
+export const storage=createStorage("prism-nexus.db");
+export const adminStorage=createStorage("prism-nexus-admin.db");

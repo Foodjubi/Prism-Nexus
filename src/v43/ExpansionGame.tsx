@@ -10,7 +10,7 @@ import {Victory,type VictoryInfo} from "../v42/Victory";
 import {arcadeFor} from "../v42/state";
 import {usePlayer} from "../stores/player";
 import {useForeground} from "../v3/foreground";
-import {formatMoney,parseMoney,toInput} from "../core/money";
+import {displayMoney as formatMoney,parseMoney,toInput} from "../core/money";
 import {secureRandom,uniqueId} from "../services/random";
 import type {Profile} from "../core/profile";
 import {equippedCosmetic} from "../core/customization";

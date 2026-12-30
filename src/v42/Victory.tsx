@@ -1,7 +1,7 @@
 import React from "react";
 import {Modal,View,Text,ScrollView,ImageBackground,Image} from "../v43/native";
 import {Button,Label,Txt,Panel,styles} from "../v3/ui";
-import {formatMoney} from "../core/money";
+import {displayMoney as formatMoney} from "../core/money";
 import type {VisualTheme} from "./art";
 export type VictoryInfo={title:string;stake:string;reward:string;credited?:string;multiplier:string;details:{label:string;value:string}[];deferred?:boolean}
 export function VictoryBody({info,theme,onClose,preview=false}:{info:VictoryInfo;theme:VisualTheme;onClose:()=>void;preview?:boolean}){

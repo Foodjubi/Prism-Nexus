@@ -1,3 +1,4 @@
+import {validateOffline,type OfflineConfig} from "../v51/config.ts";
 import { assertV4, type V4State } from "../v4/state.ts";
 import type {
   MachineConfig,
@@ -64,6 +65,7 @@ export interface DailyRecord {
   sector: string;
 }
 export interface Profile {
+  offline?: OfflineConfig;
   v4?: V4State;
   version: 1;
   id: string;
@@ -484,6 +486,7 @@ export function assertProfile(p: Profile): Profile {
       BigInt(p.balance) >= 0n &&
       ["pilot", "orb", "nova"].includes(p.avatar),
   );
+  if(p.offline)validateOffline(p.offline);
   invariant(p.settings.plinkoRows===undefined||p.settings.plinkoRows===12||p.settings.plinkoRows===16);
   invariant(p.settings.shopLayout===undefined||p.settings.shopLayout==="carousel"||p.settings.shopLayout==="list");
   invariant(

@@ -1,7 +1,7 @@
 import React,{useMemo,useState} from "react";
 import {View,Text,ScrollView,Pressable} from "../v43/native";
 import {Profile,TurnRecord} from "../core/profile.ts";
-import {formatMoney} from "../core/money.ts";
+import {displayMoney as formatMoney} from "../core/money.ts";
 import {prism} from "../machines/prism-v3/config.ts";
 import {statistics,turnMax} from "./stats";
 import {Panel,Label,Txt,Button,P,styles,compact} from "./ui";

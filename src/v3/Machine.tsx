@@ -4,7 +4,7 @@ import {Board,initialTiles,cellKey} from "./Board";
 import {launch} from "./art";
 import {Button,Label,Txt,Panel,P,styles,compact,Icon} from "./ui";
 import {prism,difficulty} from "../machines/prism-v3/config.ts";
-import {formatMoney,parseMoney,toInput} from "../core/money.ts";
+import {displayMoney as formatMoney,parseMoney,toInput} from "../core/money.ts";
 import {playTurn,grantPracticeCredits,type Profile,type TurnRecord} from "../core/profile.ts";
 import {usePlayer} from "../stores/player";
 import {uniqueId,secureRandom} from "../services/random";

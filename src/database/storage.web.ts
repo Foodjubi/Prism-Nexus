@@ -1,6 +1,6 @@
 import { assertProfile, type Profile } from "../core/profile.ts";
 import type { Storage, Snapshot } from "./contracts.ts";
-const key = "prism-nexus-v1";
+function createStorage(key:string):Storage{
 async function read(): Promise<Snapshot | null> {
   const s = localStorage.getItem(key);
   if (!s) return null;
@@ -9,7 +9,7 @@ async function read(): Promise<Snapshot | null> {
     throw Error("Révision invalide");
   return { revision: item.revision, profile: assertProfile(item.profile) };
 }
-export const storage: Storage = {
+return {
   read,
   async write(profile: Profile, expected: number) {
     const action = async () => {
@@ -25,3 +25,7 @@ export const storage: Storage = {
     return action(); // same-tab lock is provided by Zustand; cross-tab lock requires Web Locks.
   },
 };
+
+}
+export const storage=createStorage("prism-nexus-v1");
+export const adminStorage=createStorage("prism-nexus-admin-v1");

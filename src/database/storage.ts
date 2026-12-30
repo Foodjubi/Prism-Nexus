@@ -1,1 +1,1 @@
-export { storage } from "./storage.native.ts";
+export { storage,adminStorage } from "./storage.native.ts";
