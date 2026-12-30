@@ -23,7 +23,7 @@ test('Ocean fresh Scatter and new balls never share a generation sequence; every
  for(let i=1;i<=2000;i++){const r=spinPhysical(c,1000n,seededRandom(i));for(const f of r.frames){assert.ok(!(f.freshScatterIds?.length&&f.wave.length));if(f.freshScatterIds?.length)scatterFrames++;if(f.wave.length)waveFrames++;
  for(const d of f.wave){assert.equal(d.displaced.kind,'gem');assert.equal(f.board[d.at.row][d.at.col].id,d.object.id);assert.ok(f.collected.some(x=>x.object.id===d.object.id));}}
  assert.equal(new Set(r.collectedIds).size,r.collectedIds.length);assert.equal(r.waveValues.length,r.collectedIds.length);
- if(r.base==='0')assert.equal(r.reward,'0');}
+ if(r.groups.length===0)assert.equal(r.reward,'0');}
  assert.ok(scatterFrames>0);assert.ok(waveFrames>scatterFrames);
 });
 test('Ocean deferred guaranteed wave after real Scatter on a quiescent grid',()=>{

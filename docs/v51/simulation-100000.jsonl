@@ -1,0 +1,3 @@
+{"id":"crystal-rush","seed":20261230,"paid":100000,"aborts":0,"free":3220,"bonusRate":0.00307,"positive":0.13644,"returnObserved":0.5984510949999999,"maxRewardCents":"6188270","paidWaves":0,"paidScatterSpins":25757,"cascades":121462,"elapsedMs":14133}
+{"id":"crystal-fusion","seed":20261231,"paid":100000,"aborts":0,"free":3485,"bonusRate":0.00329,"positive":0.17123,"returnObserved":0.873912883,"maxRewardCents":"47842755","paidWaves":0,"paidScatterSpins":25720,"cascades":122256,"elapsedMs":16678}
+{"id":"ocean-rush","seed":20261232,"paid":100000,"aborts":0,"free":16770,"bonusRate":0.0089,"positive":0.10795,"returnObserved":0.8019735760000001,"maxRewardCents":"4409626","paidWaves":296791,"paidScatterSpins":47799,"cascades":396599,"elapsedMs":34637}
