@@ -1,10 +1,11 @@
+import {gameTitles} from "../v5/catalog.ts";
 import {crystal,validateConfig,PROBABILITY,type GameConfig} from "../v4/config.ts";
 import {spinV4,type SpinResult} from "../v4/engine.ts";
 import type {RandomProvider} from "../engine/types.ts";
 export const expansionIds=["prism-fusion","sky-flight","rocket-rise","chicken-wheel"] as const;
 export type ExpansionId=typeof expansionIds[number];export type JourneyId=Exclude<ExpansionId,"prism-fusion">;
 export const journeyIds=["sky-flight","rocket-rise","chicken-wheel"] as const;
-export const expansionNames:Record<ExpansionId,string>={"prism-fusion":"Prism Fusion","sky-flight":"Sky Flight","rocket-rise":"Rocket Rise","chicken-wheel":"Chicken Wheel"};
+export const expansionNames:Record<ExpansionId,string>={"prism-fusion":gameTitles["prism-fusion"],"sky-flight":gameTitles["sky-flight"],"rocket-rise":gameTitles["rocket-rise"],"chicken-wheel":gameTitles["chicken-wheel"]};
 export type JourneyConfig={probabilitiesPpm:number[];rewardBps:number;stepMs:number;bet:GameConfig["bet"]};
 export type FusionConfig={phases:{values:{bps:number;weight:number}[];rows:number;cols:number;durationMs:number}[];base:GameConfig};
 export type ExpansionConfig={fusion:FusionConfig;journeys:Record<JourneyId,JourneyConfig>};
